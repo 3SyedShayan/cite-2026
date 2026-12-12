@@ -71,8 +71,19 @@ class ReviewsRepo {
                 .get();
           }
 
-          final reviews = snap.docs.map(_fromSnapshot).toList()
-            ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+          final reviews = <PlaceReview>[];
+          for (final doc in snap.docs) {
+            try {
+              final parsed = parseReviewData(doc.id, doc.data());
+              if (parsed != null) reviews.add(parsed);
+            } catch (e) {
+              'Skipping malformed review ${doc.id}: $e'.appLog(
+                tag: 'REVIEWS',
+                level: AppLogLevel.warning,
+              );
+            }
+          }
+          reviews.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
           _placeReviewsCache.set(placeId, reviews);
           trace?.setMetric('item_count', reviews.length);
           return reviews;
@@ -97,8 +108,8 @@ class ReviewsRepo {
     try {
       final docId = PlaceReview.docId(placeId, userId);
       final snap = await _collection.doc(docId).get();
-      if (!snap.exists || snap.data() == null) return null;
-      return _fromSnapshot(snap);
+      if (!snap.exists) return null;
+      return parseReviewData(snap.id, snap.data());
     } on FirebaseException catch (e, st) {
       throw FirebaseFault.fromFirebase(e, st);
     } catch (e, st) {
@@ -143,9 +154,12 @@ class ReviewsRepo {
             }
 
             if (existingSnap != null && existingSnap.exists) {
-              final existingCreatedAt = existingSnap.data() != null
-                  ? _fromSnapshot(existingSnap).createdAt
-                  : canonical.createdAt;
+              final existingParsed = parseReviewData(
+                existingSnap.id,
+                existingSnap.data(),
+              );
+              final existingCreatedAt =
+                  existingParsed?.createdAt ?? canonical.createdAt;
               canonical = canonical.copyWith(createdAt: existingCreatedAt);
               await runOptimisticWrite(
                 () => docRef.update(_buildUpdatePayload(canonical)),
@@ -201,7 +215,7 @@ class ReviewsRepo {
     );
   }
 
-  String? _sanitizeHttpUrl(String? raw) {
+  static String? _sanitizeHttpUrl(String? raw) {
     if (raw == null) return null;
     final trimmed = raw.trim();
     if (trimmed.isEmpty) return null;
@@ -222,19 +236,86 @@ class ReviewsRepo {
     };
   }
 
-  PlaceReview _fromSnapshot(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = Map<String, dynamic>.from(doc.data()!);
-    data['id'] ??= doc.id;
-    data['createdAt'] = _parseTimestampIso(data['createdAt']);
-    data['updatedAt'] = _parseTimestampIso(
-      data['updatedAt'] ?? data['createdAt'],
+  @visibleForTesting
+  static PlaceReview? parseReviewData(
+    String docId,
+    Map<String, dynamic>? raw,
+  ) {
+    if (raw == null) return null;
+
+    final placeId = raw['placeId'] is String
+        ? (raw['placeId'] as String).trim()
+        : '';
+    final userId = raw['userId'] is String
+        ? (raw['userId'] as String).trim()
+        : '';
+    if (placeId.isEmpty || userId.isEmpty) {
+      'Skipping review $docId due to missing placeId or userId'.appLog(
+        tag: 'REVIEWS',
+        level: AppLogLevel.warning,
+      );
+      return null;
+    }
+
+    final rawRating = raw['rating'];
+    final num? parsedRating = switch (rawRating) {
+      final num n => n,
+      final String s => num.tryParse(s.trim()),
+      _ => null,
+    };
+    if (parsedRating == null || parsedRating.isNaN || parsedRating.isInfinite) {
+      'Skipping review $docId due to invalid rating: $rawRating'.appLog(
+        tag: 'REVIEWS',
+        level: AppLogLevel.warning,
+      );
+      return null;
+    }
+    final rating = parsedRating.round().clamp(1, 5);
+
+    final rawId = raw['id'] is String ? (raw['id'] as String).trim() : '';
+    final id = rawId.isNotEmpty ? rawId : docId;
+
+    final placeName = raw['placeName'] is String
+        ? (raw['placeName'] as String).trim()
+        : '';
+    final rawUserName = raw['userName'] is String
+        ? (raw['userName'] as String).trim()
+        : '';
+    final userName = rawUserName.isNotEmpty ? rawUserName : 'Student';
+    final userPhotoUrl = _sanitizeHttpUrl(
+      raw['userPhotoUrl'] is String ? raw['userPhotoUrl'] as String : null,
     );
-    return PlaceReview.fromJson(data);
+    final comment = raw['comment'] is String
+        ? (raw['comment'] as String).trim()
+        : '';
+
+    final createdAt = _parseDateTime(raw['createdAt']);
+    final updatedAt = _parseDateTime(
+      raw['updatedAt'] ?? raw['createdAt'],
+      fallback: createdAt,
+    );
+
+    return PlaceReview(
+      id: id,
+      placeId: placeId,
+      placeName: placeName,
+      userId: userId,
+      userName: userName,
+      userPhotoUrl: userPhotoUrl,
+      rating: rating,
+      comment: comment,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+    );
   }
 
-  String _parseTimestampIso(Object? raw) {
-    if (raw is Timestamp) return raw.toDate().toIso8601String();
-    if (raw is String && raw.isNotEmpty) return raw;
-    return DateTime.now().toIso8601String();
+  static DateTime _parseDateTime(Object? raw, {DateTime? fallback}) {
+    if (raw is Timestamp) return raw.toDate();
+    if (raw is DateTime) return raw;
+    if (raw is String && raw.trim().isNotEmpty) {
+      final parsed = DateTime.tryParse(raw.trim());
+      if (parsed != null) return parsed;
+    }
+    return fallback ?? DateTime.now();
   }
 }

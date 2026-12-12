@@ -122,6 +122,13 @@ class ReviewsCubit extends Cubit<ReviewsState> {
     }
   }
 
+  static const int minCommentLength = 5;
+  static const int maxCommentLength = 500;
+
+  void clearSubmitState() {
+    emit(state.copyWith(submit: BlocState<PlaceReview>()));
+  }
+
   Future<bool> submitReview({
     required StudyPlace place,
     required String userId,
@@ -130,6 +137,20 @@ class ReviewsCubit extends Cubit<ReviewsState> {
     required int rating,
     required String comment,
   }) async {
+    if (userId.trim().isEmpty || place.id.trim().isEmpty) {
+      emit(
+        state.copyWith(
+          submit: state.submit.toFailed(
+            fault: UnknownFault(
+              'Invalid review details. Please try again.',
+              StackTrace.current,
+            ),
+          ),
+        ),
+      );
+      return false;
+    }
+
     final trimmedComment = comment.trim();
     if (rating < 1 || rating > 5) {
       emit(
@@ -145,12 +166,26 @@ class ReviewsCubit extends Cubit<ReviewsState> {
       return false;
     }
 
-    if (trimmedComment.length < 5) {
+    if (trimmedComment.length < minCommentLength) {
       emit(
         state.copyWith(
           submit: state.submit.toFailed(
             fault: UnknownFault(
-              'Please enter a review of at least 5 characters.',
+              'Please enter a review of at least $minCommentLength characters.',
+              StackTrace.current,
+            ),
+          ),
+        ),
+      );
+      return false;
+    }
+
+    if (trimmedComment.length > maxCommentLength) {
+      emit(
+        state.copyWith(
+          submit: state.submit.toFailed(
+            fault: UnknownFault(
+              'Review cannot exceed $maxCommentLength characters.',
               StackTrace.current,
             ),
           ),

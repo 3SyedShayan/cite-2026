@@ -224,5 +224,95 @@ void main() {
       expect(cubit.state.reviewCountFor('place_1'), ReviewsRepo.pageLimit + 1);
       expect(cubit.state.userReviewFor('place_1', 'u1')?.id, 'place_1_u1');
     });
+
+    test('rejects whitespace-only comments, >500-char comments, and empty IDs', () async {
+      final cubit = createCubit();
+
+      final whitespaceOk = await cubit.submitReview(
+        place: samplePlace,
+        userId: 'u1',
+        userName: 'Ali',
+        rating: 4,
+        comment: '     ',
+      );
+      expect(whitespaceOk, isFalse);
+      expect(cubit.state.submit.isFailed, isTrue);
+
+      final tooLongOk = await cubit.submitReview(
+        place: samplePlace,
+        userId: 'u1',
+        userName: 'Ali',
+        rating: 4,
+        comment: 'a' * 501,
+      );
+      expect(tooLongOk, isFalse);
+      expect(cubit.state.submit.isFailed, isTrue);
+
+      final emptyUidOk = await cubit.submitReview(
+        place: samplePlace,
+        userId: '   ',
+        userName: 'Ali',
+        rating: 4,
+        comment: 'Valid comment here.',
+      );
+      expect(emptyUidOk, isFalse);
+      expect(cubit.state.submit.isFailed, isTrue);
+
+      cubit.clearSubmitState();
+      expect(cubit.state.submit.isDefault, isTrue);
+
+      verifyNever(() => repo.upsertReview(any(), isEdit: any(named: 'isEdit')));
+    });
+  });
+
+  group('ReviewsRepo.parseReviewData', () {
+    test('safely defaults missing optional fields, invalid dates, and clamps ratings', () {
+      final parsed = ReviewsRepo.parseReviewData('p1_u1', {
+        'placeId': 'p1',
+        'userId': 'u1',
+        'rating': 99,
+        'placeName': null,
+        'userName': null,
+        'userPhotoUrl': 'javascript:alert(1)',
+        'comment': null,
+        'createdAt': 'not-a-date',
+        'updatedAt': null,
+      });
+
+      expect(parsed, isNotNull);
+      expect(parsed!.id, 'p1_u1');
+      expect(parsed.placeName, '');
+      expect(parsed.userName, 'Student');
+      expect(parsed.userPhotoUrl, isNull);
+      expect(parsed.comment, '');
+      expect(parsed.rating, 5);
+    });
+
+    test('clamps 0 rating to 1 and drops docs missing required placeId/userId/rating', () {
+      final lowRating = ReviewsRepo.parseReviewData('p1_u2', {
+        'placeId': 'p1',
+        'userId': 'u2',
+        'rating': 0,
+      });
+      expect(lowRating?.rating, 1);
+
+      expect(
+        ReviewsRepo.parseReviewData('bad_1', {'userId': 'u1', 'rating': 4}),
+        isNull,
+      );
+      expect(
+        ReviewsRepo.parseReviewData('bad_2', {'placeId': 'p1', 'rating': 4}),
+        isNull,
+      );
+      expect(
+        ReviewsRepo.parseReviewData('bad_3', {
+          'placeId': 'p1',
+          'userId': 'u1',
+          'rating': 'invalid',
+        }),
+        isNull,
+      );
+      expect(ReviewsRepo.parseReviewData('bad_4', null), isNull);
+    });
   });
 }
