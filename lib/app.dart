@@ -64,6 +64,14 @@ class _AppShellState extends State<_AppShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _foregroundStart = DateTime.now();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(
+        FocusCubit.c(context).setFocusAlertsEnabled(
+          SettingsCubit.c(context).state.settings.focusAlertsEnabled,
+        ),
+      );
+    });
   }
 
   @override
@@ -98,32 +106,43 @@ class _AppShellState extends State<_AppShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final analytics = context.read<AnalyticsService>();
 
-    return BlocSelector<SettingsCubit, SettingsState, ThemeMode>(
-      selector: (s) => AppTheme.parseMode(s.settings.themeMode),
-      builder: (context, themeMode) {
-        return MaterialApp(
-          title: 'Detox',
-          debugShowCheckedModeBanner: false,
-          themeMode: themeMode,
-          theme: materialLightTheme,
-          darkTheme: materialDarkTheme,
-          navigatorKey: navigator,
-          scaffoldMessengerKey: scaffoldMessengerKey,
-          routes: appRoutes,
-          onGenerateRoute: onGenerateRoutes,
-          initialRoute: AppRoutes.splash,
-          navigatorObservers: [
-            _routeLogger,
-            analytics.observer,
-          ],
-          builder: (context, child) {
-            App.init(context);
-            return NetworkConnectivityOverlay(
-              child: child ?? const SizedBox.shrink(),
-            );
-          },
+    return BlocListener<SettingsCubit, SettingsState>(
+      listenWhen: (prev, curr) =>
+          prev.settings.focusAlertsEnabled != curr.settings.focusAlertsEnabled,
+      listener: (context, settingsState) {
+        unawaited(
+          FocusCubit.c(context).setFocusAlertsEnabled(
+            settingsState.settings.focusAlertsEnabled,
+          ),
         );
       },
+      child: BlocSelector<SettingsCubit, SettingsState, ThemeMode>(
+        selector: (s) => AppTheme.parseMode(s.settings.themeMode),
+        builder: (context, themeMode) {
+          return MaterialApp(
+            title: 'Detox',
+            debugShowCheckedModeBanner: false,
+            themeMode: themeMode,
+            theme: materialLightTheme,
+            darkTheme: materialDarkTheme,
+            navigatorKey: navigator,
+            scaffoldMessengerKey: scaffoldMessengerKey,
+            routes: appRoutes,
+            onGenerateRoute: onGenerateRoutes,
+            initialRoute: AppRoutes.splash,
+            navigatorObservers: [
+              _routeLogger,
+              analytics.observer,
+            ],
+            builder: (context, child) {
+              App.init(context);
+              return NetworkConnectivityOverlay(
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

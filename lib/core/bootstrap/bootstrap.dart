@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:detox/app.dart';
 import 'package:detox/configs/configs.dart';
+import 'package:detox/features/support/home_widgets/services/home_widget_service.dart';
 import 'package:detox/firebase_options.dart';
 import 'package:detox/services/firebase/crash/crashlytics.dart';
 import 'package:detox/services/logging/app_log.dart';
@@ -49,11 +50,19 @@ Future<void> bootstrap() async {
     }
   }
 
-  // 3. Local notifications, device orientation & runApp
+  // 3. Local notifications, home widgets, device orientation & runApp
   try {
     await LocalNotificationHandler.ins.init();
   } catch (e, st) {
     'LocalNotificationHandler init failed: $e\n$st'.appLog(
+      level: AppLogLevel.warning,
+      tag: 'BOOTSTRAP',
+    );
+  }
+  try {
+    await HomeWidgetService.ins.init();
+  } catch (e, st) {
+    'HomeWidgetService init failed: $e\n$st'.appLog(
       level: AppLogLevel.warning,
       tag: 'BOOTSTRAP',
     );

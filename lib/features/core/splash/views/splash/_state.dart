@@ -34,8 +34,24 @@ class _ScreenState extends ChangeNotifier {
       try {
         await appStartupTrace?.stop();
       } catch (_) {}
+      final initialWidgetDest = await HomeWidgetService.ins
+          .consumeInitialDestination()
+          .timeout(const Duration(milliseconds: 500), onTimeout: () => null);
+      if (initialWidgetDest != null) {
+        unawaited(
+          AnalyticsService.ins.logEvent('home_widget_opened', {
+            'target_tab': initialWidgetDest.name,
+            'cold_start': true,
+          }),
+        );
+      }
       if (!context.mounted) return;
-      unawaited(AppRoutes.home.pushAndClear(context));
+      unawaited(
+        AppRoutes.home.pushAndClear(
+          context,
+          arguments: initialWidgetDest?.tabIndex ?? 0,
+        ),
+      );
     } else {
       await splashDelay;
       appStartupStopwatch?.stop();

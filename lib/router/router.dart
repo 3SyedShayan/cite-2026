@@ -26,7 +26,11 @@ final appRoutes = <String, WidgetBuilder>{
 Route<dynamic>? onGenerateRoutes(RouteSettings settings) {
   switch (settings.name) {
     case AppRoutes.home:
-      return FadeRoute(child: const HomeScreen(), settings: settings);
+      final initialTab = settings.arguments is int ? settings.arguments as int : 0;
+      return FadeRoute(
+        child: HomeScreen(initialTabIndex: initialTab),
+        settings: settings,
+      );
     case AppRoutes.placeDetail:
       final place = settings.arguments;
       if (place is StudyPlace) {
