@@ -73,6 +73,15 @@ class FavouritesCubit extends Cubit<FavouritesState> {
     );
   }
 
+  Future<void> retry() async {
+    final uid = _uid;
+    if (uid == null || uid.isEmpty) return;
+    final prevSub = _sub;
+    _sub = null;
+    unawaited(prevSub?.cancel());
+    await startObserving(uid);
+  }
+
   Future<bool> toggleFavourite(StudyPlace place) async {
     final uid = _uid;
     if (uid == null || uid.isEmpty) {

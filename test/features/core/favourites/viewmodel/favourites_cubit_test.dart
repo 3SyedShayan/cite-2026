@@ -103,5 +103,25 @@ void main() {
       await cleanupRegistry.runPreSignOut();
       expect(cubit.state.items, isEmpty);
     });
+
+    test('retry re-subscribes after stream error and recovers on data', () async {
+      final cubit = createCubit();
+      await cubit.startObserving('u1');
+
+      streamController.addError(
+        FirebaseFault('Stream failed', StackTrace.empty),
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.fetch.isFailed, isTrue);
+
+      await cubit.retry();
+      verify(() => repo.observeFavourites('u1')).called(2);
+      expect(cubit.state.fetch.isLoading, isTrue);
+
+      streamController.add([FavouritePlace.fromStudyPlace(samplePlace)]);
+      await Future<void>.delayed(Duration.zero);
+      expect(cubit.state.fetch.isSuccess, isTrue);
+      expect(cubit.state.items.length, 1);
+    });
   });
 }

@@ -63,6 +63,10 @@ class FavouritesScreen extends StatelessWidget {
                                 icon: Icons.cloud_off_rounded,
                                 title: 'Could not load favourites',
                                 subtitle: favState.fetch.errorMessage,
+                                actionLabel: 'Retry',
+                                actionIcon: Icons.refresh_rounded,
+                                onAction: () =>
+                                    FavouritesCubit.c(context).retry(),
                               );
                             }
 
@@ -114,12 +118,18 @@ class FavouritesScreen extends StatelessWidget {
                                       arguments: place,
                                     ),
                                     onToggleFavourite: () async {
-                                      await FavouritesCubit.c(
-                                        context,
-                                      ).removeFavourite(place.id);
-                                      AppSnackbars.info(
-                                        'Removed ${place.name} from favourites',
-                                      );
+                                      final cubit = FavouritesCubit.c(context);
+                                      await cubit.removeFavourite(place.id);
+                                      if (!context.mounted) return;
+                                      if (cubit.state.toggle.isFailed) {
+                                        AppSnackbars.error(
+                                          cubit.state.toggle.errorMessage,
+                                        );
+                                      } else {
+                                        AppSnackbars.info(
+                                          'Removed ${place.name} from favourites',
+                                        );
+                                      }
                                     },
                                   ).withBottomAnimation();
                                 },
