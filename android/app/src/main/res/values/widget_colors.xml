@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg">#FFFBF4</color>
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_border">#F3EADF</color>
+    <color name="widget_primary">#E2603A</color>
+    <color name="widget_accent">#F26B21</color>
+    <color name="widget_success">#4FA96A</color>
+    <color name="widget_text">#2A211B</color>
+    <color name="widget_subtext">#8A7B6E</color>
+    <color name="widget_faint">#B0A091</color>
+    <color name="widget_track">#F1E7D9</color>
+    <color name="widget_pill_bg">#1FF26B21</color>
+    <color name="widget_on_primary">#FFFFFF</color>
+</resources>
