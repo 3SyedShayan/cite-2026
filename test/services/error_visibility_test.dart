@@ -1,9 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/services/firebase/crash/crashlytics.dart';
-import 'package:beat_scroll/services/logging/app_log.dart';
-import 'package:beat_scroll/services/logging/bloc_observer.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/services/firebase/crash/crashlytics.dart';
+import 'package:detox/services/logging/app_log.dart';
+import 'package:detox/services/logging/bloc_observer.dart';
 
 class _TestCubit extends Cubit<int> {
   _TestCubit() : super(0);

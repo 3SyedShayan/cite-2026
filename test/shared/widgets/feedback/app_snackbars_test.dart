@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/router/router.dart';
-import 'package:beat_scroll/shared/widgets/feedback/app_snackbars.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/router/router.dart';
+import 'package:detox/shared/widgets/feedback/app_snackbars.dart';
 
 void main() {
   Widget buildTestApp({required Widget child}) {

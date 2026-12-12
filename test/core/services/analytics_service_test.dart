@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:beat_scroll/core/services/analytics_service.dart';
+import 'package:detox/core/services/analytics_service.dart';
 
 void main() {
   group('AnalyticsService', () {

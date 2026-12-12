@@ -1,7 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:beat_scroll/shared/widgets/design/avatar/safe_cached_avatar.dart';
+import 'package:detox/shared/widgets/design/avatar/safe_cached_avatar.dart';
 
 void main() {
   group('SafeCachedAvatar', () {

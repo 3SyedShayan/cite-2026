@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/shared/widgets/core/buttons/app_back_button.dart';
-import 'package:beat_scroll/shared/widgets/core/buttons/app_icon_button.dart';
-import 'package:beat_scroll/shared/widgets/core/header/app_page_header.dart';
-import 'package:beat_scroll/shared/widgets/core/header/app_section_header.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/shared/widgets/core/buttons/app_back_button.dart';
+import 'package:detox/shared/widgets/core/buttons/app_icon_button.dart';
+import 'package:detox/shared/widgets/core/header/app_page_header.dart';
+import 'package:detox/shared/widgets/core/header/app_section_header.dart';
 
 void main() {
   Widget wrap(Widget child, {ThemeData? theme}) {
@@ -40,8 +40,8 @@ void main() {
       );
 
       final titleText = tester.widget<Text>(find.text('Internships'));
-      expect(titleText.style?.fontSize, 26);
-      expect(titleText.style?.fontWeight, FontWeight.w700);
+      expect(titleText.style?.fontSize, 24);
+      expect(titleText.style?.fontWeight, FontWeight.w800);
       expect(find.text('Explore career & campus roles'), findsOneWidget);
       expect(find.byType(AppBackButton), findsNothing);
 

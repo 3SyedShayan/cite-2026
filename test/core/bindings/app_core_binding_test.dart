@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:beat_scroll/core/bindings/app_core_binding.dart';
-import 'package:beat_scroll/core/lifecycle/sign_out_cleanup_registry.dart';
-import 'package:beat_scroll/core/services/analytics_service.dart';
-import 'package:beat_scroll/shared/widgets/feedback/app_snackbars.dart';
+import 'package:detox/core/bindings/app_core_binding.dart';
+import 'package:detox/core/lifecycle/sign_out_cleanup_registry.dart';
+import 'package:detox/core/services/analytics_service.dart';
+import 'package:detox/shared/widgets/feedback/app_snackbars.dart';
 
 class _FakeAnalyticsService extends AnalyticsService {
   _FakeAnalyticsService({super.observer}) : super.test();

@@ -1,6 +1,6 @@
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:beat_scroll/services/connectivity/connectivity_status.dart';
+import 'package:detox/services/connectivity/connectivity_status.dart';
 
 void main() {
   group('NetworkType Mapping', () {

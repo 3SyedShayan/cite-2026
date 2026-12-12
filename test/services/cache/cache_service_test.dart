@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:beat_scroll/services/cache/cache_service.dart';
-import 'package:beat_scroll/services/cache/ttl_cache.dart';
+import 'package:detox/services/cache/cache_service.dart';
+import 'package:detox/services/cache/ttl_cache.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

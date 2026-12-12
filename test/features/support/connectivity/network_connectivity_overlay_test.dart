@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/features/support/connectivity/viewmodel/notifier.dart';
-import 'package:beat_scroll/features/support/connectivity/views/widgets/network_connectivity_overlay.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/features/support/connectivity/viewmodel/notifier.dart';
+import 'package:detox/features/support/connectivity/views/widgets/network_connectivity_overlay.dart';
 
 class _FakeNetworkConnectivityNotifier extends NetworkConnectivityNotifier {
   _FakeNetworkConnectivityNotifier(this._initialState);
@@ -78,7 +78,7 @@ void main() {
         expect(
           find.text(
             'Check your Wi‑Fi or mobile data, then try again. '
-            'Beat Scroll needs a working connection.',
+            'Detox needs a working connection.',
           ),
           findsOneWidget,
         );

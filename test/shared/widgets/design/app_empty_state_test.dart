@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/shared/widgets/core/buttons/button.dart';
-import 'package:beat_scroll/shared/widgets/design/misc/app_empty_state.dart';
-import 'package:beat_scroll/shared/widgets/forms/chips/app_choice_chip.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/shared/widgets/core/buttons/button.dart';
+import 'package:detox/shared/widgets/design/misc/app_empty_state.dart';
+import 'package:detox/shared/widgets/forms/chips/app_choice_chip.dart';
 
 void main() {
   Widget wrap(Widget child, {ThemeData? theme}) {
