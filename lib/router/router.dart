@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/features/core/home/views/home/home.dart';
-import 'package:beat_scroll/features/core/splash/views/splash/splash.dart';
+import 'package:detox/features/core/auth/views/login/login.dart';
+import 'package:detox/features/core/favourites/views/favourites/favourites.dart';
+import 'package:detox/features/core/home/views/home/home.dart';
+import 'package:detox/features/core/leaderboard/views/leaderboard/leaderboard.dart';
+import 'package:detox/features/core/places/models/study_place.dart';
+import 'package:detox/features/core/places/views/place_detail/place_detail.dart';
+import 'package:detox/features/core/rewards/views/points_history/points_history.dart';
+import 'package:detox/features/core/splash/views/splash/splash.dart';
+import 'package:detox/features/support/settings/views/settings/settings.dart';
 
 import 'routes.dart';
 
@@ -9,12 +16,29 @@ final scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
 final appRoutes = <String, WidgetBuilder>{
   AppRoutes.splash: (_) => const SplashScreen(),
+  AppRoutes.login: (_) => const LoginScreen(),
+  AppRoutes.settings: (_) => const SettingsScreen(),
+  AppRoutes.pointsHistory: (_) => const PointsHistoryScreen(),
+  AppRoutes.leaderboard: (_) => const LeaderboardScreen(),
+  AppRoutes.favourites: (_) => const FavouritesScreen(),
 };
 
 Route<dynamic>? onGenerateRoutes(RouteSettings settings) {
   switch (settings.name) {
     case AppRoutes.home:
       return FadeRoute(child: const HomeScreen(), settings: settings);
+    case AppRoutes.placeDetail:
+      final place = settings.arguments;
+      if (place is StudyPlace) {
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => PlaceDetailScreen(place: place),
+        );
+      }
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => const FavouritesScreen(),
+      );
     default:
       return null;
   }

@@ -1,16 +1,25 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/core/bindings/app_core_binding.dart';
-import 'package:beat_scroll/core/services/analytics_service.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/core/bindings/app_core_binding.dart';
+import 'package:detox/core/services/analytics_service.dart';
 // bloc-imports-start
+import 'package:detox/features/core/auth/viewmodel/cubit.dart';
+import 'package:detox/features/core/favourites/viewmodel/cubit.dart';
+import 'package:detox/features/core/focus/viewmodel/cubit.dart';
+import 'package:detox/features/core/leaderboard/viewmodel/cubit.dart';
+import 'package:detox/features/core/places/viewmodel/cubit.dart';
+import 'package:detox/features/core/reviews/viewmodel/cubit.dart';
+import 'package:detox/features/core/rewards/viewmodel/cubit.dart';
+import 'package:detox/features/support/settings/viewmodel/cubit.dart';
 // bloc-imports-end
-import 'package:beat_scroll/features/support/connectivity/views/widgets/network_connectivity_overlay.dart';
-import 'package:beat_scroll/router/router.dart';
-import 'package:beat_scroll/router/routes.dart';
-import 'package:beat_scroll/services/logging/route_logger.dart';
+import 'package:detox/features/support/connectivity/views/widgets/network_connectivity_overlay.dart';
+import 'package:detox/router/router.dart';
+import 'package:detox/router/routes.dart';
+import 'package:detox/services/logging/route_logger.dart';
 
 class MainMobileApp extends StatelessWidget {
   const MainMobileApp({super.key});
@@ -21,6 +30,14 @@ class MainMobileApp extends StatelessWidget {
       providers: [
         ...AppCoreBinding.providers,
         // bloc-initiate-start
+        BlocProvider(create: (_) => AuthCubit()),
+        BlocProvider(create: (_) => SettingsCubit()),
+        BlocProvider(create: (_) => FocusCubit()),
+        BlocProvider(create: (_) => RewardsCubit()),
+        BlocProvider(create: (_) => LeaderboardCubit()),
+        BlocProvider(create: (_) => PlacesCubit()),
+        BlocProvider(create: (_) => FavouritesCubit()),
+        BlocProvider(create: (_) => ReviewsCubit()),
         // bloc-initiate-end
       ],
       child: const _AppShell(),
@@ -60,14 +77,20 @@ class _AppShellState extends State<_AppShell> with WidgetsBindingObserver {
     if (!mounted) return;
     if (state == AppLifecycleState.resumed) {
       _foregroundStart = DateTime.now();
-    } else if (state == AppLifecycleState.paused && _foregroundStart != null) {
-      final ms = DateTime.now().difference(_foregroundStart!).inMilliseconds;
-      unawaited(
-        context.read<AnalyticsService>().logEvent('app_foreground_time', {
-          'duration_ms': ms,
-        }),
-      );
-      _foregroundStart = null;
+      unawaited(FocusCubit.c(context).onAppResumed());
+    } else if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      FocusCubit.c(context).onAppPaused();
+      if (state == AppLifecycleState.paused && _foregroundStart != null) {
+        final ms = DateTime.now().difference(_foregroundStart!).inMilliseconds;
+        unawaited(
+          context.read<AnalyticsService>().logEvent('app_foreground_time', {
+            'duration_ms': ms,
+          }),
+        );
+        _foregroundStart = null;
+      }
     }
   }
 
@@ -75,24 +98,30 @@ class _AppShellState extends State<_AppShell> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final analytics = context.read<AnalyticsService>();
 
-    return MaterialApp(
-      title: 'Beat Scroll',
-      debugShowCheckedModeBanner: false,
-      theme: materialLightTheme,
-      darkTheme: materialDarkTheme,
-      navigatorKey: navigator,
-      scaffoldMessengerKey: scaffoldMessengerKey,
-      routes: appRoutes,
-      onGenerateRoute: onGenerateRoutes,
-      initialRoute: AppRoutes.splash,
-      navigatorObservers: [
-        _routeLogger,
-        analytics.observer,
-      ],
-      builder: (context, child) {
-        App.init(context);
-        return NetworkConnectivityOverlay(
-          child: child ?? const SizedBox.shrink(),
+    return BlocSelector<SettingsCubit, SettingsState, ThemeMode>(
+      selector: (s) => AppTheme.parseMode(s.settings.themeMode),
+      builder: (context, themeMode) {
+        return MaterialApp(
+          title: 'Detox',
+          debugShowCheckedModeBanner: false,
+          themeMode: themeMode,
+          theme: materialLightTheme,
+          darkTheme: materialDarkTheme,
+          navigatorKey: navigator,
+          scaffoldMessengerKey: scaffoldMessengerKey,
+          routes: appRoutes,
+          onGenerateRoute: onGenerateRoutes,
+          initialRoute: AppRoutes.splash,
+          navigatorObservers: [
+            _routeLogger,
+            analytics.observer,
+          ],
+          builder: (context, child) {
+            App.init(context);
+            return NetworkConnectivityOverlay(
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
         );
       },
     );
