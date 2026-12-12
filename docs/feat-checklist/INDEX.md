@@ -1,0 +1,22 @@
+# Feature Checklists — Beat Scroll
+
+Add a checklist markdown file here for each domain feature to track completion criteria and verification.
+
+## Active Checklists
+
+_No domain feature checklists added yet._
+
+---
+
+## Feature Checklist Template
+
+When creating a new feature `<feature>.md` in `docs/feat-checklist/`:
+
+- [ ] Domain models use `@freezed` + `json_serializable` (run `dart run build_runner build --delete-conflicting-outputs`)
+- [ ] Collections registered in `lib/services/firebase/collections.dart` (no raw strings)
+- [ ] Repository catches SDK exceptions and throws typed `Fault` subtypes
+- [ ] Cubit uses `BlocState<T>` and `Equatable` with complete `props`
+- [ ] Screens use `Screen`, `App.init(context)`, `AppTheme.c.*`, `AppText.*`, `Space.*`
+- [ ] Loading states use `AppShimmer` + `AnimatedSwitcher(duration: AppProps.medium)`
+- [ ] Unit tests for repository/cubit and widget tests for screens added under `test/`
+- [ ] `flutter analyze` and `flutter test` pass with 0 issues
