@@ -379,7 +379,11 @@ class LeaderboardCubit extends Cubit<LeaderboardState> {
           hasMoreAfterTop: page.hasMore,
         ),
       );
-    } catch (_) {
+    } catch (e, s) {
+      'Failed loading more leaderboard entries: $e\n$s'.appLog(
+        tag: 'LEADERBOARD',
+        level: AppLogLevel.error,
+      );
       if (!isClosed) {
         emit(state.copyWith(extraEntries: state.extraEntries.toFailedMore()));
       }

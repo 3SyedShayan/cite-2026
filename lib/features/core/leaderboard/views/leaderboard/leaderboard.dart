@@ -20,6 +20,7 @@ import 'package:detox/shared/widgets/core/screen/screen.dart';
 import 'package:detox/shared/widgets/design/avatar/safe_cached_avatar.dart';
 import 'package:detox/shared/widgets/design/misc/app_empty_state.dart';
 import 'package:detox/shared/widgets/design/shimmer/app_shimmer.dart';
+import 'package:detox/shared/widgets/feedback/app_snackbars.dart';
 
 part '_state.dart';
 part 'widgets/_leaderboard_row.dart';
@@ -51,6 +52,7 @@ class _Body extends StatelessWidget {
     final weekRange = WeekKeyCalculator.weekRangeLabel(DateTime.now());
 
     return Screen(
+      overlayBuilders: const [_LeaderboardErrorListener()],
       child: Container(
         decoration: BoxDecoration(
           gradient: AppTheme.c.screenGradient,
@@ -253,6 +255,35 @@ class _LiveSyncBadge extends StatelessWidget {
           Text(label, style: AppText.l1b.cl(dotColor)),
         ],
       ),
+    );
+  }
+}
+
+class _LeaderboardErrorListener extends StatelessWidget {
+  const _LeaderboardErrorListener();
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<LeaderboardCubit, LeaderboardState>(
+          listenWhen: (a, b) => a.switchUniversity != b.switchUniversity,
+          listener: (_, state) {
+            if (state.switchUniversity.isFailed) {
+              AppSnackbars.error(state.switchUniversity.errorMessage);
+            }
+          },
+        ),
+        BlocListener<LeaderboardCubit, LeaderboardState>(
+          listenWhen: (a, b) => a.fetchBoard != b.fetchBoard,
+          listener: (_, state) {
+            if (state.fetchBoard.isFailed && state.allEntries.isNotEmpty) {
+              AppSnackbars.error(state.fetchBoard.errorMessage);
+            }
+          },
+        ),
+      ],
+      child: const SizedBox.shrink(),
     );
   }
 }
