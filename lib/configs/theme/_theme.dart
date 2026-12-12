@@ -9,4 +9,10 @@ class AppTheme {
     isDark = Theme.of(context).brightness == Brightness.dark;
     c = isDark ? _darkTheme : _lightTheme;
   }
+
+  static ThemeMode parseMode(String mode) => switch (mode) {
+    'light' => ThemeMode.light,
+    'dark' => ThemeMode.dark,
+    _ => ThemeMode.system,
+  };
 }

@@ -3,20 +3,21 @@ import 'dart:core';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
-import 'package:beat_scroll/gen/assets/fonts.gen.dart';
-import 'package:beat_scroll/services/fault/faults.dart';
-import 'package:beat_scroll/services/firebase/crash/crashlytics.dart';
-import 'package:beat_scroll/services/logging/app_log.dart';
+import 'package:detox/gen/assets/fonts.gen.dart';
+import 'package:detox/services/fault/faults.dart';
+import 'package:detox/services/firebase/crash/crashlytics.dart';
+import 'package:detox/services/logging/app_log.dart';
 import 'package:navigation_history_observer/navigation_history_observer.dart';
 import 'package:supercharged/supercharged.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-export 'package:beat_scroll/gen/assets/fonts.gen.dart';
-export 'package:beat_scroll/services/fault/faults.dart';
+export 'package:detox/gen/assets/fonts.gen.dart';
+export 'package:detox/services/fault/faults.dart';
 
 export 'package:recase/recase.dart';
 export 'package:supercharged/supercharged.dart';
@@ -58,6 +59,7 @@ part 'ui/_screen.dart';
 part 'ui/_unit.dart';
 
 part 'bloc/_action.dart';
+part 'bloc/_paginated_list.dart';
 part 'bloc/_state.dart';
 
 class App {
