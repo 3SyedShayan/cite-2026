@@ -16,13 +16,27 @@ class _LocationErrorView extends StatelessWidget {
         Icons.location_disabled_rounded,
         'GPS is turned off',
         'Open Location Settings',
-        () => cubit.openLocationSettings(),
+        () async {
+          final opened = await cubit.openLocationSettings();
+          if (!opened) {
+            AppSnackbars.error(
+              'Could not open settings. Please enable location access in your device settings.',
+            );
+          }
+        },
       ),
       LocationStatus.permissionDeniedForever => (
         Icons.settings_suggest_rounded,
         'Location permission blocked',
         'Open App Settings',
-        () => cubit.openAppSettings(),
+        () async {
+          final opened = await cubit.openAppSettings();
+          if (!opened) {
+            AppSnackbars.error(
+              'Could not open settings. Please enable location access in your device settings.',
+            );
+          }
+        },
       ),
       LocationStatus.permissionDenied => (
         Icons.location_off_rounded,

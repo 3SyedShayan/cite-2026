@@ -14,6 +14,11 @@ class _PlacesList extends StatelessWidget {
         state.selectedCategory != null || state.searchQuery.trim().isNotEmpty;
 
     if (filtered.isEmpty) {
+      final remoteSearchReturnedEmpty =
+          state.lastRemoteSearchQuery != null &&
+          state.lastRemoteSearchQuery == state.searchQuery.trim() &&
+          state.lastRemoteSearchResultCount == 0;
+
       return RefreshIndicator(
         onRefresh: () => screenState.onRefresh(context),
         child: ListView(
@@ -26,7 +31,9 @@ class _PlacesList extends StatelessWidget {
               title: hasActiveFilter
                   ? 'No matching study spots'
                   : 'No study places found nearby',
-              subtitle: hasActiveFilter
+              subtitle: remoteSearchReturnedEmpty
+                  ? 'No libraries, study centres, or cafés matched "${state.lastRemoteSearchQuery}" on Google Places. Try another term or clear filters.'
+                  : hasActiveFilter
                   ? 'Try clearing filters or press search on the keyboard to query Google Places directly.'
                   : 'We could not find libraries, study centres, or cafés in this radius right now.',
               actionLabel: hasActiveFilter ? 'Clear Filters' : 'Refresh',

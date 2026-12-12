@@ -216,5 +216,97 @@ void main() {
       expect(cubit.state.locationStatus, LocationStatus.initial);
       expect(cubit.state.places, isEmpty);
     });
+
+    test('refreshCurrentLocationPlaces stays on NUST fallback without re-probing GPS, and recheckLocationIfBlocked recovers when granted', () async {
+      when(() => locationService.resolveCurrentLocation()).thenAnswer(
+        (_) async => const LocationResolutionResult(
+          status: LocationStatus.permissionDenied,
+          message: 'Denied',
+        ),
+      );
+      when(
+        () => repo.fetchNearbyStudyPlaces(
+          lat: NustLocationConfig.latitude,
+          lng: NustLocationConfig.longitude,
+          category: any(named: 'category'),
+          forceRefresh: any(named: 'forceRefresh'),
+        ),
+      ).thenAnswer((_) async => (places: samplePlaces, isFromCache: false));
+
+      final cubit = createCubit();
+      await cubit.loadNearbyPlaces();
+      expect(cubit.state.locationStatus, LocationStatus.permissionDenied);
+
+      await cubit.useNustFallbackLocation();
+      expect(cubit.state.isUsingFallbackLocation, isTrue);
+      expect(cubit.state.places.length, 3);
+
+      clearInteractions(locationService);
+      await cubit.refreshCurrentLocationPlaces();
+      verifyNever(() => locationService.resolveCurrentLocation());
+      expect(cubit.state.isUsingFallbackLocation, isTrue);
+
+      // Now simulate blocked state recovering on app resume
+      await cubit.loadNearbyPlaces();
+      expect(cubit.state.locationStatus, LocationStatus.permissionDenied);
+
+      when(() => locationService.resolveCurrentLocation()).thenAnswer(
+        (_) async => const LocationResolutionResult(
+          status: LocationStatus.ready,
+          location: nustLoc,
+        ),
+      );
+      await cubit.recheckLocationIfBlocked();
+      expect(cubit.state.locationStatus, LocationStatus.ready);
+      expect(cubit.state.isUsingFallbackLocation, isFalse);
+    });
+
+    test('tracks remote search 0-result state and dismissFetchError clears error state', () async {
+      when(() => locationService.resolveCurrentLocation()).thenAnswer(
+        (_) async => const LocationResolutionResult(
+          status: LocationStatus.ready,
+          location: nustLoc,
+        ),
+      );
+      when(
+        () => repo.fetchNearbyStudyPlaces(
+          lat: NustLocationConfig.latitude,
+          lng: NustLocationConfig.longitude,
+          category: any(named: 'category'),
+          forceRefresh: any(named: 'forceRefresh'),
+        ),
+      ).thenAnswer((_) async => (places: samplePlaces, isFromCache: false));
+      when(
+        () => repo.searchStudyPlacesByText(
+          query: 'zzzzz',
+          lat: NustLocationConfig.latitude,
+          lng: NustLocationConfig.longitude,
+        ),
+      ).thenAnswer((_) async => const []);
+
+      final cubit = createCubit();
+      await cubit.loadNearbyPlaces();
+
+      await cubit.searchRemote('zzzzz');
+      expect(cubit.state.isRemoteSearching, isFalse);
+      expect(cubit.state.lastRemoteSearchQuery, 'zzzzz');
+      expect(cubit.state.lastRemoteSearchResultCount, 0);
+
+      when(
+        () => repo.fetchNearbyStudyPlaces(
+          lat: NustLocationConfig.latitude,
+          lng: NustLocationConfig.longitude,
+          category: any(named: 'category'),
+          forceRefresh: true,
+        ),
+      ).thenThrow(NetworkFault('Offline refresh', StackTrace.empty));
+
+      await cubit.refreshCurrentLocationPlaces();
+      expect(cubit.state.fetch.isFailed, isTrue);
+
+      cubit.dismissFetchError();
+      expect(cubit.state.fetch.isFailed, isFalse);
+      expect(cubit.state.places.length, 3);
+    });
   });
 }

@@ -27,6 +27,7 @@ import 'package:detox/shared/widgets/forms/chips/app_choice_chip.dart';
 import 'package:detox/shared/widgets/headless/app_touch.dart';
 
 part '_state.dart';
+part 'listeners/_places_listener.dart';
 part 'widgets/_api_error_view.dart';
 part 'widgets/_header.dart';
 part 'widgets/_location_banner.dart';
@@ -72,6 +73,7 @@ class _Body extends StatelessWidget {
     return Screen(
       scaffoldBackgroundColor: Colors.transparent,
       keyboardHandler: true,
+      overlayBuilders: const [_PlacesListener()],
       child: SafeArea(
         child: Column(
           children: [
@@ -137,11 +139,24 @@ class _Body extends StatelessWidget {
                       ),
                       Space.y.t08,
                       const _SearchAndFilters(),
+                      if (state.fetch.isLoading && state.places.isNotEmpty)
+                        Padding(
+                          padding: Space.t.t08,
+                          child: LinearProgressIndicator(
+                            minHeight: 2,
+                            color: AppTheme.c.primary,
+                            backgroundColor: AppTheme.c.primary.withValues(
+                              alpha: 0.12,
+                            ),
+                          ),
+                        ),
                       if (state.fetch.isFailed && state.places.isNotEmpty)
                         Padding(
                           padding: Space.h.t20 + Space.t.t08,
                           child: AppErrorBanner(
                             message: state.fetch.errorMessage,
+                            onDismiss: () =>
+                                PlacesCubit.c(context).dismissFetchError(),
                           ),
                         ),
                       Space.y.t08,
@@ -154,6 +169,15 @@ class _Body extends StatelessWidget {
                                   places: state.filteredPlaces,
                                   userLocation: state.userLocation!,
                                   selectedPlace: state.selectedMapPlace,
+                                  hasActiveFilter:
+                                      state.selectedCategory != null ||
+                                      state.searchQuery.trim().isNotEmpty,
+                                  onClearFilters: () =>
+                                      _ScreenState.s(context).clearAllFilters(
+                                        context,
+                                      ),
+                                  onRefresh: () =>
+                                      _ScreenState.s(context).onRefresh(context),
                                   customMapBuilder: customMapBuilder,
                                 )
                               : _PlacesList(

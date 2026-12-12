@@ -4,7 +4,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
-import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -28,6 +27,7 @@ import 'package:detox/shared/widgets/design/misc/app_badge.dart';
 import 'package:detox/shared/widgets/design/misc/app_empty_state.dart';
 import 'package:detox/shared/widgets/design/modals/app_modal_base.dart';
 import 'package:detox/shared/widgets/design/shimmer/app_shimmer.dart';
+import 'package:detox/shared/widgets/feedback/app_error_banner.dart';
 import 'package:detox/shared/widgets/feedback/app_snackbars.dart';
 import 'package:detox/shared/widgets/forms/text_input/text_input.dart';
 
@@ -66,7 +66,7 @@ class _Body extends StatelessWidget {
     App.init(context);
 
     return Screen(
-      overlayBuilders: const [_ReviewListener()],
+      overlayBuilders: [_ReviewListener(placeId: place.id)],
       child: Container(
         decoration: BoxDecoration(gradient: AppTheme.c.screenGradient),
         child: RefreshIndicator(

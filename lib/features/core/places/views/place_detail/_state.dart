@@ -39,9 +39,19 @@ class _ScreenState extends ChangeNotifier {
         : Uri.parse(
             'https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lng}',
           );
-    if (uri == null) return;
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched) {
+    if (uri == null) {
+      AppSnackbars.error('Could not open maps application.');
+      return;
+    }
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        AppSnackbars.error('Could not open maps application.');
+      }
+    } catch (_) {
       AppSnackbars.error('Could not open maps application.');
     }
   }
@@ -50,9 +60,19 @@ class _ScreenState extends ChangeNotifier {
     final raw = place.websiteUri;
     if (raw == null || raw.isEmpty) return;
     final uri = Uri.tryParse(raw);
-    if (uri == null) return;
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
-    if (!launched) {
+    if (uri == null) {
+      AppSnackbars.error('Could not open website.');
+      return;
+    }
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        AppSnackbars.error('Could not open website.');
+      }
+    } catch (_) {
       AppSnackbars.error('Could not open website.');
     }
   }
@@ -61,9 +81,17 @@ class _ScreenState extends ChangeNotifier {
     final phone = place.phoneNumber;
     if (phone == null || phone.isEmpty) return;
     final sanitized = phone.replaceAll(RegExp(r'[^0-9+]'), '');
+    if (sanitized.isEmpty) {
+      AppSnackbars.error('Could not open dialer.');
+      return;
+    }
     final uri = Uri.parse('tel:$sanitized');
-    final launched = await launchUrl(uri);
-    if (!launched) {
+    try {
+      final launched = await launchUrl(uri);
+      if (!launched) {
+        AppSnackbars.error('Could not open dialer.');
+      }
+    } catch (_) {
       AppSnackbars.error('Could not open dialer.');
     }
   }
@@ -87,6 +115,8 @@ class _ScreenState extends ChangeNotifier {
         reviewsState.reviewsFor(place.id).isEmpty) {
       return;
     }
+
+    ReviewsCubit.c(context).clearSubmitState();
 
     await showAppModalSheet<void>(
       context,

@@ -271,4 +271,80 @@ void main() {
     expect(find.text('Edit Your Review'), findsOneWidget);
     expect(find.text('Write a Review'), findsNothing);
   });
+
+  testWidgets('validates whitespace-only comments and displays inline AppErrorBanner on submit failure', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    when(
+      () => reviewsRepo.upsertReview(any(), isEdit: any(named: 'isEdit')),
+    ).thenThrow(FirebaseFault('Could not save review', StackTrace.empty));
+
+    final authCubit = AuthCubit(
+      repo: authRepo,
+      cleanupRegistry: cleanupRegistry,
+      analytics: analytics,
+    );
+    final favCubit = FavouritesCubit(
+      repo: favRepo,
+      analytics: analytics,
+      cleanupRegistry: cleanupRegistry,
+    );
+    final reviewsCubit = ReviewsCubit(
+      repo: reviewsRepo,
+      analytics: analytics,
+      cleanupRegistry: cleanupRegistry,
+    );
+    addTearDown(() async {
+      await authCubit.close();
+      await favCubit.close();
+      await reviewsCubit.close();
+    });
+
+    await favCubit.startObserving('u1');
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: authCubit),
+          BlocProvider.value(value: favCubit),
+          BlocProvider.value(value: reviewsCubit),
+        ],
+        child: MaterialApp(
+          theme: materialLightTheme,
+          home: const PlaceDetailScreen(place: samplePlace),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(AppProps.normal);
+    await tester.pump(const Duration(seconds: 1));
+
+    await tester.tap(find.text('Write a Review'));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextFormField), '     ');
+    await tester.tap(find.text('Submit Review'));
+    await tester.pump();
+
+    expect(find.text('Please share a short review.'), findsOneWidget);
+    verifyNever(
+      () => reviewsRepo.upsertReview(any(), isEdit: any(named: 'isEdit')),
+    );
+
+    await tester.enterText(
+      find.byType(TextFormField),
+      'Quiet room with fast Wi-Fi!',
+    );
+    await tester.tap(find.text('Submit Review'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Could not save review'), findsOneWidget);
+    expect(find.text('Rate & Review'), findsOneWidget);
+  });
 }

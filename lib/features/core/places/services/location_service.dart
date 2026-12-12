@@ -72,6 +72,14 @@ class LocationService {
         );
       }
 
+      if (permission == LocationPermission.unableToDetermine) {
+        return const LocationResolutionResult(
+          status: LocationStatus.permissionDenied,
+          message:
+              'Location permission could not be determined. Allow location access to discover nearby study places.',
+        );
+      }
+
       Position? position;
       try {
         position = await Geolocator.getCurrentPosition(
@@ -81,13 +89,13 @@ class LocationService {
           ),
         );
       } on TimeoutException {
-        position = await Geolocator.getLastKnownPosition();
+        position = await _safeLastKnownPosition();
       } catch (e) {
         'Current GPS fetch fell back to last known position: $e'.appLog(
           tag: 'LOCATION',
           level: AppLogLevel.warning,
         );
-        position = await Geolocator.getLastKnownPosition();
+        position = await _safeLastKnownPosition();
       }
 
       if (NustLocationConfig.pinToNustInCurrentBuild || position == null) {
@@ -138,6 +146,18 @@ class LocationService {
       subtitle: NustLocationConfig.subtitle,
       isPinnedToNust: true,
     );
+  }
+
+  Future<Position?> _safeLastKnownPosition() async {
+    try {
+      return await Geolocator.getLastKnownPosition();
+    } catch (e) {
+      'Last known GPS fetch failed; falling back to campus anchor: $e'.appLog(
+        tag: 'LOCATION',
+        level: AppLogLevel.warning,
+      );
+      return null;
+    }
   }
 
   Future<bool> openLocationSettings() async {

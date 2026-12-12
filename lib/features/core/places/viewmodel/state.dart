@@ -14,6 +14,10 @@ class PlacesState extends Equatable {
   final PlacesViewMode viewMode;
   final bool isShowingCachedData;
   final String? selectedMapPlaceId;
+  final bool isUsingFallbackLocation;
+  final bool isRemoteSearching;
+  final String? lastRemoteSearchQuery;
+  final int? lastRemoteSearchResultCount;
 
   const PlacesState({
     required this.fetch,
@@ -26,6 +30,10 @@ class PlacesState extends Equatable {
     required this.viewMode,
     required this.isShowingCachedData,
     this.selectedMapPlaceId,
+    this.isUsingFallbackLocation = false,
+    this.isRemoteSearching = false,
+    this.lastRemoteSearchQuery,
+    this.lastRemoteSearchResultCount,
   });
 
   PlacesState.def()
@@ -38,7 +46,11 @@ class PlacesState extends Equatable {
         searchQuery = '',
         viewMode = PlacesViewMode.list,
         isShowingCachedData = false,
-        selectedMapPlaceId = null;
+        selectedMapPlaceId = null,
+        isUsingFallbackLocation = false,
+        isRemoteSearching = false,
+        lastRemoteSearchQuery = null,
+        lastRemoteSearchResultCount = null;
 
   List<StudyPlace> get filteredPlaces {
     final q = searchQuery.trim().toLowerCase();
@@ -76,6 +88,11 @@ class PlacesState extends Equatable {
     bool? isShowingCachedData,
     String? selectedMapPlaceId,
     bool clearSelectedMapPlace = false,
+    bool? isUsingFallbackLocation,
+    bool? isRemoteSearching,
+    String? lastRemoteSearchQuery,
+    int? lastRemoteSearchResultCount,
+    bool clearLastRemoteSearch = false,
   }) {
     return PlacesState(
       fetch: fetch ?? this.fetch,
@@ -96,6 +113,15 @@ class PlacesState extends Equatable {
       selectedMapPlaceId: clearSelectedMapPlace
           ? null
           : (selectedMapPlaceId ?? this.selectedMapPlaceId),
+      isUsingFallbackLocation:
+          isUsingFallbackLocation ?? this.isUsingFallbackLocation,
+      isRemoteSearching: isRemoteSearching ?? this.isRemoteSearching,
+      lastRemoteSearchQuery: clearLastRemoteSearch
+          ? null
+          : (lastRemoteSearchQuery ?? this.lastRemoteSearchQuery),
+      lastRemoteSearchResultCount: clearLastRemoteSearch
+          ? null
+          : (lastRemoteSearchResultCount ?? this.lastRemoteSearchResultCount),
     );
   }
 
@@ -111,5 +137,9 @@ class PlacesState extends Equatable {
         viewMode,
         isShowingCachedData,
         selectedMapPlaceId,
+        isUsingFallbackLocation,
+        isRemoteSearching,
+        lastRemoteSearchQuery,
+        lastRemoteSearchResultCount,
       ];
 }

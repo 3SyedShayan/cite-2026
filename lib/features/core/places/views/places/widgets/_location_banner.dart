@@ -68,8 +68,9 @@ class _LocationBanner extends StatelessWidget {
             ],
             Space.x.t08,
             AppTouch(
-              onTap: () =>
-                  PlacesCubit.c(context).loadNearbyPlaces(forceRefresh: true),
+              onTap: () => PlacesCubit.c(context).refreshCurrentLocationPlaces(
+                forceRefresh: true,
+              ),
               child: Padding(
                 padding: Space.a.t04,
                 child: Icon(

@@ -19,6 +19,7 @@ import 'package:detox/features/core/places/viewmodel/cubit.dart';
 import 'package:detox/features/core/places/views/places/places.dart';
 import 'package:detox/features/core/reviews/repositories/reviews_repo.dart';
 import 'package:detox/features/core/reviews/viewmodel/cubit.dart';
+import 'package:detox/router/router.dart';
 
 class _MockPlacesRepo extends Mock implements PlacesRepo {}
 
@@ -97,6 +98,7 @@ void main() {
         BlocProvider.value(value: reviewsCubit),
       ],
       child: MaterialApp(
+        scaffoldMessengerKey: scaffoldMessengerKey,
         theme: materialLightTheme,
         home: PlacesScreen(
           customMapBuilder: (_, places, loc) => Center(
@@ -266,5 +268,81 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('NUST Central Library'), findsOneWidget);
+  });
+
+  testWidgets('shows snackbar and updated empty state when remote search returns 0 results', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    when(() => locationService.resolveCurrentLocation()).thenAnswer(
+      (_) async => const LocationResolutionResult(
+        status: LocationStatus.ready,
+        location: nustLoc,
+      ),
+    );
+    when(
+      () => placesRepo.fetchNearbyStudyPlaces(
+        lat: NustLocationConfig.latitude,
+        lng: NustLocationConfig.longitude,
+        category: any(named: 'category'),
+        forceRefresh: false,
+      ),
+    ).thenAnswer((_) async => (places: samplePlaces, isFromCache: false));
+    when(
+      () => placesRepo.searchStudyPlacesByText(
+        query: 'nonexistent',
+        lat: NustLocationConfig.latitude,
+        lng: NustLocationConfig.longitude,
+      ),
+    ).thenAnswer((_) async => const []);
+
+    final placesCubit = PlacesCubit(
+      repo: placesRepo,
+      locationService: locationService,
+      analytics: analytics,
+      cleanupRegistry: cleanupRegistry,
+    );
+    final favCubit = FavouritesCubit(
+      repo: favRepo,
+      analytics: analytics,
+      cleanupRegistry: cleanupRegistry,
+    );
+    final reviewsCubit = ReviewsCubit(
+      repo: reviewsRepo,
+      analytics: analytics,
+      cleanupRegistry: cleanupRegistry,
+    );
+    addTearDown(() async {
+      await placesCubit.close();
+      await favCubit.close();
+      await reviewsCubit.close();
+    });
+
+    await tester.pumpWidget(
+      buildHarness(
+        placesCubit: placesCubit,
+        favCubit: favCubit,
+        reviewsCubit: reviewsCubit,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(AppProps.normal);
+    await tester.pump(const Duration(seconds: 1));
+
+    await tester.enterText(find.byType(TextField), 'nonexistent');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(AppProps.normal);
+
+    expect(find.text('No study places found for "nonexistent".'), findsOneWidget);
+    expect(find.text('No matching study spots'), findsOneWidget);
+    expect(
+      find.textContaining('matched "nonexistent" on Google Places'),
+      findsOneWidget,
+    );
   });
 }

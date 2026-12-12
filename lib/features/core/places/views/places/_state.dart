@@ -1,18 +1,28 @@
 part of 'places.dart';
 
-class _ScreenState extends ChangeNotifier {
+class _ScreenState extends ChangeNotifier with WidgetsBindingObserver {
   static _ScreenState s(BuildContext context, [bool listen = false]) =>
       Provider.of<_ScreenState>(context, listen: listen);
 
   final searchController = TextEditingController();
+  late final PlacesCubit _placesCubit;
   Timer? _debounce;
   GoogleMapController? mapController;
 
   _ScreenState(BuildContext context) {
+    _placesCubit = PlacesCubit.c(context);
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!context.mounted) return;
-      unawaited(PlacesCubit.c(context).initializeIfNeeded());
+      unawaited(_placesCubit.initializeIfNeeded());
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_placesCubit.recheckLocationIfBlocked());
+    }
   }
 
   void onSearchChanged(BuildContext context, String value) {
@@ -42,7 +52,7 @@ class _ScreenState extends ChangeNotifier {
   }
 
   Future<void> onRefresh(BuildContext context) async {
-    await PlacesCubit.c(context).loadNearbyPlaces(forceRefresh: true);
+    await PlacesCubit.c(context).refreshCurrentLocationPlaces(forceRefresh: true);
   }
 
   Future<void> recenterOnNust(UserLocation location) async {
@@ -75,6 +85,7 @@ class _ScreenState extends ChangeNotifier {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _debounce?.cancel();
     searchController.dispose();
     mapController?.dispose();

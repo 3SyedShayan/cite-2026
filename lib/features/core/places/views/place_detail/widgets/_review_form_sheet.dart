@@ -101,6 +101,11 @@ class _ReviewFormSheetState extends State<_ReviewFormSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (state.submit.isFailed)
+                  AppErrorBanner(
+                    message: state.submit.errorMessage,
+                    onDismiss: () => ReviewsCubit.c(context).clearSubmitState(),
+                  ),
                 Text(
                   'Your Rating',
                   style: AppText.b2b.cl(AppTheme.c.text),
@@ -132,19 +137,19 @@ class _ReviewFormSheetState extends State<_ReviewFormSheet> {
                   textCapitalization: .sentences,
                   textInputAction: .newline,
                   state: isSubmitting ? .disabled : .def,
-                  validators: FormBuilderValidators.compose([
-                    FormBuilderValidators.required(
-                      errorText: 'Please share a short review.',
-                    ),
-                    FormBuilderValidators.minLength(
-                      5,
-                      errorText: 'Review must be at least 5 characters.',
-                    ),
-                    FormBuilderValidators.maxLength(
-                      500,
-                      errorText: 'Review cannot exceed 500 characters.',
-                    ),
-                  ]),
+                  validators: (value) {
+                    final trimmed = (value ?? '').trim();
+                    if (trimmed.isEmpty) {
+                      return 'Please share a short review.';
+                    }
+                    if (trimmed.length < ReviewsCubit.minCommentLength) {
+                      return 'Review must be at least ${ReviewsCubit.minCommentLength} characters.';
+                    }
+                    if (trimmed.length > ReviewsCubit.maxCommentLength) {
+                      return 'Review cannot exceed ${ReviewsCubit.maxCommentLength} characters.';
+                    }
+                    return null;
+                  },
                 ),
               ],
             ),

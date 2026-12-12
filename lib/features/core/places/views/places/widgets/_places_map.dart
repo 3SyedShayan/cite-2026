@@ -4,6 +4,9 @@ class _PlacesMap extends StatelessWidget {
   final List<StudyPlace> places;
   final UserLocation userLocation;
   final StudyPlace? selectedPlace;
+  final bool hasActiveFilter;
+  final VoidCallback onClearFilters;
+  final VoidCallback onRefresh;
   final Widget Function(
     BuildContext context,
     List<StudyPlace> places,
@@ -15,6 +18,9 @@ class _PlacesMap extends StatelessWidget {
     required this.places,
     required this.userLocation,
     required this.selectedPlace,
+    required this.hasActiveFilter,
+    required this.onClearFilters,
+    required this.onRefresh,
     this.customMapBuilder,
   });
 
@@ -97,7 +103,18 @@ class _PlacesMap extends StatelessWidget {
             onTap: () => screenState.recenterOnNust(userLocation),
           ),
         ),
-        if (selectedPlace != null)
+        if (places.isEmpty)
+          Positioned(
+            left: SpaceToken.t16,
+            right: SpaceToken.t16,
+            bottom: SpaceToken.t16,
+            child: _MapEmptyBanner(
+              hasActiveFilter: hasActiveFilter,
+              onClearFilters: onClearFilters,
+              onRefresh: onRefresh,
+            ),
+          )
+        else if (selectedPlace != null)
           Positioned(
             left: SpaceToken.t16,
             right: SpaceToken.t16,
@@ -131,6 +148,70 @@ class _PlacesMap extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+class _MapEmptyBanner extends StatelessWidget {
+  final bool hasActiveFilter;
+  final VoidCallback onClearFilters;
+  final VoidCallback onRefresh;
+
+  const _MapEmptyBanner({
+    required this.hasActiveFilter,
+    required this.onClearFilters,
+    required this.onRefresh,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    App.init(context);
+
+    return Container(
+      padding: Space.a.t16,
+      decoration: BoxDecoration(
+        color: AppTheme.c.specBackground.withValues(alpha: 0.96),
+        borderRadius: 16.radius(),
+        border: Border.all(color: AppTheme.c.border, width: 1),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.search_off_rounded,
+            size: 24,
+            color: AppTheme.c.subText,
+          ),
+          Space.x.t12,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  hasActiveFilter
+                      ? 'No matching study spots'
+                      : 'No study places found nearby',
+                  style: AppText.b2b.cl(AppTheme.c.text),
+                ),
+                Space.y.t04,
+                Text(
+                  hasActiveFilter
+                      ? 'Clear filters to see all nearby spots.'
+                      : 'Try refreshing to search this area again.',
+                  style: AppText.l1.cl(AppTheme.c.subText),
+                ),
+              ],
+            ),
+          ),
+          Space.x.t08,
+          AppButton(
+            label: hasActiveFilter ? 'Clear' : 'Refresh',
+            style: .creamy,
+            size: .small,
+            onTap: hasActiveFilter ? onClearFilters : onRefresh,
+          ),
+        ],
+      ),
     );
   }
 }

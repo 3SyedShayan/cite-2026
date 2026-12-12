@@ -73,6 +73,7 @@ class PlacesCubit extends Cubit<PlacesState> {
       resolution.location!,
       category: state.selectedCategory,
       forceRefresh: forceRefresh,
+      usingFallback: false,
     );
   }
 
@@ -82,6 +83,41 @@ class PlacesCubit extends Cubit<PlacesState> {
       fallback,
       category: state.selectedCategory,
       forceRefresh: false,
+      usingFallback: true,
+    );
+  }
+
+  Future<void> refreshCurrentLocationPlaces({bool forceRefresh = true}) async {
+    if (state.isUsingFallbackLocation && state.userLocation != null) {
+      await _fetchForLocation(
+        state.userLocation!,
+        category: state.selectedCategory,
+        forceRefresh: forceRefresh,
+        usingFallback: true,
+      );
+      return;
+    }
+    await loadNearbyPlaces(forceRefresh: forceRefresh);
+  }
+
+  Future<void> recheckLocationIfBlocked() async {
+    final status = state.locationStatus;
+    if (status == LocationStatus.serviceDisabled ||
+        status == LocationStatus.permissionDenied ||
+        status == LocationStatus.permissionDeniedForever ||
+        status == LocationStatus.error) {
+      await loadNearbyPlaces(forceRefresh: true);
+    }
+  }
+
+  void dismissFetchError() {
+    if (!state.fetch.isFailed) return;
+    emit(
+      state.copyWith(
+        fetch: state.places.isNotEmpty
+            ? state.fetch.toSuccess(data: state.places)
+            : state.fetch.toDefault(),
+      ),
     );
   }
 
@@ -96,6 +132,8 @@ class PlacesCubit extends Cubit<PlacesState> {
     emit(
       state.copyWith(
         searchQuery: trimmed,
+        isRemoteSearching: true,
+        clearLastRemoteSearch: true,
         fetch: state.fetch.toLoading(),
       ),
     );
@@ -119,6 +157,9 @@ class PlacesCubit extends Cubit<PlacesState> {
         state.copyWith(
           places: merged,
           isShowingCachedData: false,
+          isRemoteSearching: false,
+          lastRemoteSearchQuery: trimmed,
+          lastRemoteSearchResultCount: results.length,
           fetch: state.fetch.toSuccess(data: merged),
         ),
       );
@@ -131,12 +172,18 @@ class PlacesCubit extends Cubit<PlacesState> {
       );
     } on Fault catch (f) {
       if (!isClosed) {
-        emit(state.copyWith(fetch: state.fetch.toFailed(fault: f)));
+        emit(
+          state.copyWith(
+            isRemoteSearching: false,
+            fetch: state.fetch.toFailed(fault: f),
+          ),
+        );
       }
     } catch (e, s) {
       if (!isClosed) {
         emit(
           state.copyWith(
+            isRemoteSearching: false,
             fetch: state.fetch.toFailed(
               fault: Fault.fromObjectAndStackTrace(e, s),
             ),
@@ -163,6 +210,7 @@ class PlacesCubit extends Cubit<PlacesState> {
           state.userLocation!,
           category: category,
           forceRefresh: false,
+          usingFallback: state.isUsingFallbackLocation,
         ),
       );
     }
@@ -173,6 +221,7 @@ class PlacesCubit extends Cubit<PlacesState> {
       state.copyWith(
         searchQuery: query,
         clearSelectedMapPlace: true,
+        clearLastRemoteSearch: true,
       ),
     );
   }
@@ -184,6 +233,7 @@ class PlacesCubit extends Cubit<PlacesState> {
         clearSelectedCategory: true,
         searchQuery: '',
         clearSelectedMapPlace: true,
+        clearLastRemoteSearch: true,
       ),
     );
     if (hadCategory &&
@@ -194,6 +244,7 @@ class PlacesCubit extends Cubit<PlacesState> {
           state.userLocation!,
           category: null,
           forceRefresh: false,
+          usingFallback: state.isUsingFallbackLocation,
         ),
       );
     }
@@ -225,12 +276,14 @@ class PlacesCubit extends Cubit<PlacesState> {
     UserLocation location, {
     required StudyPlaceCategory? category,
     required bool forceRefresh,
+    bool usingFallback = false,
   }) async {
     emit(
       state.copyWith(
         locationStatus: LocationStatus.ready,
         clearLocationError: true,
         userLocation: location,
+        isUsingFallbackLocation: usingFallback,
         fetch: state.fetch.toLoading(),
       ),
     );

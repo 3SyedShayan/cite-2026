@@ -99,18 +99,22 @@ class PlacesRepo {
 
         final isOnline = await ConnectivityService.ins.hasInternetConnection();
         if (!isOnline) {
-          final diskCached = await _readDiskCache(
-            lat: lat,
-            lng: lng,
-            category: category,
-          );
-          if (diskCached.isNotEmpty) {
-            trace?.setMetric('offline_cache_hit', 1);
-            trace?.setMetric('item_count', diskCached.length);
-            return (places: diskCached, isFromCache: true);
+          if (!forceRefresh) {
+            final diskCached = await _readDiskCache(
+              lat: lat,
+              lng: lng,
+              category: category,
+            );
+            if (diskCached.isNotEmpty) {
+              trace?.setMetric('offline_cache_hit', 1);
+              trace?.setMetric('item_count', diskCached.length);
+              return (places: diskCached, isFromCache: true);
+            }
           }
           throw NetworkFault(
-            'You appear to be offline. Connect to the internet to load nearby study spots.',
+            forceRefresh
+                ? 'You appear to be offline. Connect to the internet to refresh nearby study spots.'
+                : 'You appear to be offline. Connect to the internet to load nearby study spots.',
             StackTrace.current,
           );
         }
