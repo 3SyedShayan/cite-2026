@@ -116,7 +116,6 @@
 				425B706E206BE51D3EB236D0 /* Pods-RunnerTests.release.xcconfig */,
 				A3F9F21F9199D8007F91160D /* Pods-RunnerTests.profile.xcconfig */,
 			);
-			name = Pods;
 			path = Pods;
 			sourceTree = "<group>";
 		};
