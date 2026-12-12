@@ -94,10 +94,10 @@ service cloud.firestore {
     //   - createdAt: timestamp (optional, immutable if present)
     //   - updatedAt: timestamp (optional)
     //
-    // Collection: reviews/{reviewId}  [Planned Feature]
-    // Document ID: Review ID
+    // Collection: reviews/{reviewId}
+    // Document ID: {placeId}_{userId} (deterministic composite key enforcing max 1 review per user per place)
     // Fields:
-    //   - id: string (optional, == {reviewId}, 1..200 chars)
+    //   - id: string (optional, == {reviewId}, 1..330 chars)
     //   - placeId: string (required, immutable, 1..200 chars)
     //   - placeName: string | null (optional, <= 200 chars)
     //   - userId: string (required, immutable, == request.auth.uid)
@@ -437,10 +437,11 @@ service cloud.firestore {
           'updatedAt'
         ]) &&
         hasRequiredFields(['placeId', 'userId', 'rating']) &&
-        (!('id' in data) || (data.id is string && data.id == reviewId && data.id.size() > 0 && data.id.size() <= 200)) &&
+        (!('id' in data) || (data.id is string && data.id == reviewId && data.id.size() > 0 && data.id.size() <= 330)) &&
         data.placeId is string && data.placeId.size() > 0 && data.placeId.size() <= 200 &&
         (!('placeName' in data) || data.placeName == null || (data.placeName is string && data.placeName.size() <= 200)) &&
         data.userId is string && data.userId.size() > 0 && data.userId.size() <= 128 &&
+        reviewId == data.placeId + '_' + data.userId &&
         (!('userName' in data) || data.userName == null || (data.userName is string && data.userName.size() <= 100)) &&
         (!('userPhotoUrl' in data) || data.userPhotoUrl == null || isValidUrl(data.userPhotoUrl)) &&
         data.rating is number && data.rating >= 1 && data.rating <= 5 &&
@@ -532,14 +533,16 @@ service cloud.firestore {
       allow delete: if isOwner(uid) && isValidCommunityId(communityId);
     }
 
-    // 5b. Study spot reviews (planned feature)
+    // 5b. Study spot reviews ({placeId}_{userId} deterministic IDs enforce max 1 review per user per place)
     match /reviews/{reviewId} {
       allow read: if isAuthenticated();
       allow create: if isAuthenticated() &&
         request.resource.data.userId == request.auth.uid &&
+        reviewId == request.resource.data.placeId + '_' + request.auth.uid &&
         isValidReview(request.resource.data, reviewId);
       allow update: if isAuthenticated() &&
         resource.data.userId == request.auth.uid &&
+        reviewId == resource.data.placeId + '_' + request.auth.uid &&
         isValidReview(request.resource.data, reviewId) &&
         areImmutableFieldsUnchanged(['userId', 'placeId']) &&
         (!('createdAt' in resource.data) || areImmutableFieldsUnchanged(['createdAt']));
