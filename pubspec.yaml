@@ -1,0 +1,73 @@
+name: beat_scroll
+description: "Beat Scroll mobile application."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  alice_lightweight: ^3.12.0
+  cached_network_image: ^4.1.1
+  cloud_firestore: ^7.2.0
+  connectivity_plus: ^7.3.2
+  equatable: ^3.0.0
+  firebase_analytics: ^13.1.0
+  firebase_auth: ^7.1.0
+  firebase_core: ^5.2.0
+  firebase_crashlytics: ^6.1.0
+  firebase_performance: ^0.12.2
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.2
+  flutter_cache_manager: ^3.6.0
+  flutter_form_builder: ^11.0.0
+  flutter_local_notifications: ^23.0.4
+  flutter_lucide: ^1.89.0
+  flutter_riverpod: ^3.5.0
+  flutter_timezone: ^5.1.1
+  form_builder_validators: ^11.3.0
+  freezed_annotation: ^3.1.0
+  google_sign_in: ^7.2.0
+  home_widget: ^0.10.0
+  http: ^1.7.0
+  intl: ^0.20.3
+  json_annotation: ^4.12.0
+  navigation_history_observer: ^1.1.1
+  provider: ^6.1.6
+  recase: ^4.1.0
+  shared_preferences: ^2.5.6
+  shimmer: ^4.0.0
+  supercharged: ^2.1.1
+  themed: ^8.4.2
+  timezone: ^0.11.2
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  freezed: ^4.0.3
+  build_runner: ^2.17.1
+  json_serializable: ^6.15.2
+  mocktail: ^1.0.5
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700

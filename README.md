@@ -1,4 +1,3 @@
-# cite_2026
+# Beat Scroll
 
-A new Flutter project.
-# cite-2026
+Beat Scroll mobile application.
