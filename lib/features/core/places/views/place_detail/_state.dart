@@ -10,7 +10,8 @@ class _ScreenState extends ChangeNotifier {
   _ScreenState(BuildContext context, this.place) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!context.mounted) return;
-      unawaited(ReviewsCubit.c(context).loadReviews(place.id));
+      final uid = AuthCubit.c(context).state.user?.uid;
+      unawaited(ReviewsCubit.c(context).loadReviews(place.id, userId: uid));
     });
   }
 
@@ -77,11 +78,21 @@ class _ScreenState extends ChangeNotifier {
       return;
     }
 
+    final reviewsState = ReviewsCubit.c(context).state;
+    final fetchState = reviewsState.fetchStateFor(place.id);
+    final resolvedExisting =
+        existingReview ?? reviewsState.userReviewFor(place.id, user.uid);
+    if (resolvedExisting == null &&
+        fetchState.isLoading &&
+        reviewsState.reviewsFor(place.id).isEmpty) {
+      return;
+    }
+
     await showAppModalSheet<void>(
       context,
       builder: (_) => _ReviewFormSheet(
         place: place,
-        existingReview: existingReview,
+        existingReview: resolvedExisting,
         userId: user.uid,
         userName: user.displayName ?? 'Student',
         userPhotoUrl: user.photoUrl,

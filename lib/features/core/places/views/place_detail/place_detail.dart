@@ -70,9 +70,11 @@ class _Body extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(gradient: AppTheme.c.screenGradient),
         child: RefreshIndicator(
-          onRefresh: () => ReviewsCubit.c(
-            context,
-          ).loadReviews(place.id, forceRefresh: true),
+          onRefresh: () => ReviewsCubit.c(context).loadReviews(
+            place.id,
+            userId: AuthCubit.c(context).state.user?.uid,
+            forceRefresh: true,
+          ),
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [

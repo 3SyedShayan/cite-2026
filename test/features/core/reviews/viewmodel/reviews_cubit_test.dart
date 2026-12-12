@@ -156,5 +156,73 @@ void main() {
       expect(cubit.state.reviewCountFor('place_1'), 1);
       expect(cubit.state.delete.isFailed, isTrue);
     });
+
+    test('enforces single review per user per place on edit and preserves createdAt', () async {
+      when(
+        () => repo.upsertReview(any(), isEdit: any(named: 'isEdit')),
+      ).thenAnswer(
+        (inv) async => inv.positionalArguments.first as PlaceReview,
+      );
+
+      final cubit = createCubit();
+      await cubit.submitReview(
+        place: samplePlace,
+        userId: 'u1',
+        userName: 'Ali',
+        rating: 4,
+        comment: 'Initial review comment.',
+      );
+
+      final originalCreatedAt = cubit.state.userReviewFor('place_1', 'u1')!.createdAt;
+
+      final edited = await cubit.submitReview(
+        place: samplePlace,
+        userId: 'u1',
+        userName: 'Ali',
+        rating: 5,
+        comment: 'Updated review comment.',
+      );
+
+      expect(edited, isTrue);
+      expect(cubit.state.reviewCountFor('place_1'), 1);
+      final current = cubit.state.userReviewFor('place_1', 'u1')!;
+      expect(current.rating, 5);
+      expect(current.comment, 'Updated review comment.');
+      expect(current.createdAt, originalCreatedAt);
+
+      verify(() => repo.upsertReview(any(), isEdit: false)).called(1);
+      verify(() => repo.upsertReview(any(), isEdit: true)).called(1);
+    });
+
+    test('fetches user review directly when place exceeds pageLimit reviews', () async {
+      final otherReviews = List<PlaceReview>.generate(
+        ReviewsRepo.pageLimit,
+        (i) => PlaceReview(
+          id: 'place_1_other_$i',
+          placeId: 'place_1',
+          placeName: 'NUST Central Library',
+          userId: 'other_$i',
+          userName: 'Student $i',
+          rating: 4,
+          comment: 'Nice place to focus #$i.',
+          createdAt: DateTime(2026, 12, 11),
+          updatedAt: DateTime(2026, 12, 11),
+        ),
+      );
+
+      when(() => repo.fetchReviewsForPlace('place_1', forceRefresh: false))
+          .thenAnswer((_) async => otherReviews);
+      when(() => repo.fetchUserReviewForPlace(placeId: 'place_1', userId: 'u1'))
+          .thenAnswer((_) async => review1);
+
+      final cubit = createCubit();
+      await cubit.loadReviews('place_1', userId: 'u1');
+
+      verify(
+        () => repo.fetchUserReviewForPlace(placeId: 'place_1', userId: 'u1'),
+      ).called(1);
+      expect(cubit.state.reviewCountFor('place_1'), ReviewsRepo.pageLimit + 1);
+      expect(cubit.state.userReviewFor('place_1', 'u1')?.id, 'place_1_u1');
+    });
   });
 }

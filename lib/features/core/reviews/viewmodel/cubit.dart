@@ -39,7 +39,11 @@ class ReviewsCubit extends Cubit<ReviewsState> {
     }
   }
 
-  Future<void> loadReviews(String placeId, {bool forceRefresh = false}) async {
+  Future<void> loadReviews(
+    String placeId, {
+    String? userId,
+    bool forceRefresh = false,
+  }) async {
     final nextFetch = Map<String, BlocState<List<PlaceReview>>>.from(
       state.fetchByPlace,
     );
@@ -48,11 +52,34 @@ class ReviewsCubit extends Cubit<ReviewsState> {
     emit(state.copyWith(fetchByPlace: nextFetch));
 
     try {
-      final reviews = await _repo.fetchReviewsForPlace(
+      final fetched = await _repo.fetchReviewsForPlace(
         placeId,
         forceRefresh: forceRefresh,
       );
       if (isClosed) return;
+
+      var reviews = fetched;
+      if (userId != null &&
+          userId.isNotEmpty &&
+          fetched.length >= ReviewsRepo.pageLimit &&
+          !fetched.any((r) => r.userId == userId)) {
+        try {
+          final userReview = await _repo.fetchUserReviewForPlace(
+            placeId: placeId,
+            userId: userId,
+          );
+          if (isClosed) return;
+          if (userReview != null) {
+            reviews = [userReview, ...fetched]
+              ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+          }
+        } catch (e) {
+          'Best-effort user review lookup failed for $placeId: $e'.appLog(
+            tag: 'REVIEWS',
+            level: AppLogLevel.warning,
+          );
+        }
+      }
 
       final doneFetch = Map<String, BlocState<List<PlaceReview>>>.from(
         state.fetchByPlace,

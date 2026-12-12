@@ -38,9 +38,11 @@ class _ReviewsSection extends StatelessWidget {
                           subtitle: fetchState.errorMessage,
                           actionLabel: 'Retry',
                           actionIcon: Icons.refresh_rounded,
-                          onAction: () => ReviewsCubit.c(
-                            context,
-                          ).loadReviews(place.id, forceRefresh: true),
+                          onAction: () => ReviewsCubit.c(context).loadReviews(
+                            place.id,
+                            userId: uid,
+                            forceRefresh: true,
+                          ),
                         )
                       : reviews.isEmpty
                       ? AppEmptyState(

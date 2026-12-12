@@ -16,6 +16,8 @@ class _RatingsSummaryCard extends StatelessWidget {
           builder: (context, reviewsState) {
             final detoxAvg = reviewsState.averageRatingFor(place.id);
             final detoxCount = reviewsState.reviewCountFor(place.id);
+            final fetchState = reviewsState.fetchStateFor(place.id);
+            final isCheckingReviews = fetchState.isLoading && detoxCount == 0;
             final userReview = reviewsState.userReviewFor(
               place.id,
               authState.user?.uid,
@@ -109,14 +111,17 @@ class _RatingsSummaryCard extends StatelessWidget {
                   ),
                   Space.y.t16,
                   AppButton(
-                    label: userReview != null
-                        ? 'Edit Your Review'
-                        : 'Write a Review',
+                    label: isCheckingReviews
+                        ? 'Loading Reviews...'
+                        : (userReview != null
+                            ? 'Edit Your Review'
+                            : 'Write a Review'),
                     icon: userReview != null
                         ? Icons.edit_rounded
                         : Icons.rate_review_rounded,
                     style: .creamy,
                     size: .small,
+                    state: isCheckingReviews ? .disabled : .def,
                     mainAxisSize: .max,
                     onTap: () => screenState.openReviewSheet(
                       context,

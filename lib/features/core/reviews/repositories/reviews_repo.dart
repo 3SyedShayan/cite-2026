@@ -25,6 +25,8 @@ class ReviewsRepo {
   @visibleForTesting
   static set ins(ReviewsRepo repo) => _instance = repo;
 
+  static const int pageLimit = 50;
+
   final TtlCache<String, List<PlaceReview>> _placeReviewsCache = TtlCache(
     defaultTtl: const Duration(minutes: 3),
   );
@@ -57,7 +59,7 @@ class ReviewsRepo {
             snap = await _collection
                 .where('placeId', isEqualTo: placeId)
                 .orderBy('updatedAt', descending: true)
-                .limit(50)
+                .limit(pageLimit)
                 .get();
           } on FirebaseException catch (e) {
             if (e.code != 'failed-precondition') rethrow;
@@ -65,11 +67,11 @@ class ReviewsRepo {
                 .appLog(tag: 'REVIEWS', level: AppLogLevel.warning);
             snap = await _collection
                 .where('placeId', isEqualTo: placeId)
-                .limit(50)
+                .limit(pageLimit)
                 .get();
           }
 
-          final reviews = snap.docs.map(_fromDoc).toList()
+          final reviews = snap.docs.map(_fromSnapshot).toList()
             ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
           _placeReviewsCache.set(placeId, reviews);
           trace?.setMetric('item_count', reviews.length);
@@ -84,6 +86,27 @@ class ReviewsRepo {
     );
   }
 
+  /// Direct single-document lookup at `reviews/{placeId}_{userId}` so the
+  /// user's single review is still found even when a place has > [pageLimit] reviews.
+  Future<PlaceReview?> fetchUserReviewForPlace({
+    required String placeId,
+    required String userId,
+  }) async {
+    if (_isTest) return null;
+
+    try {
+      final docId = PlaceReview.docId(placeId, userId);
+      final snap = await _collection.doc(docId).get();
+      if (!snap.exists || snap.data() == null) return null;
+      return _fromSnapshot(snap);
+    } on FirebaseException catch (e, st) {
+      throw FirebaseFault.fromFirebase(e, st);
+    } catch (e, st) {
+      if (e is Fault) rethrow;
+      throw Fault.fromObjectAndStackTrace(e, st);
+    }
+  }
+
   Future<PlaceReview> upsertReview(
     PlaceReview review, {
     bool isEdit = false,
@@ -94,8 +117,9 @@ class ReviewsRepo {
       action: (_) async {
         try {
           final docId = PlaceReview.docId(review.placeId, review.userId);
+          final docRef = _collection.doc(docId);
           final safePhotoUrl = _sanitizeHttpUrl(review.userPhotoUrl);
-          final canonical = review.copyWith(
+          var canonical = review.copyWith(
             id: docId,
             userPhotoUrl: safePhotoUrl,
           );
@@ -103,26 +127,41 @@ class ReviewsRepo {
           if (isEdit) {
             // Preserve createdAt/userId/placeId on edit to satisfy firestore.rules immutability.
             await runOptimisticWrite(
-              () => _collection.doc(docId).update({
-                'placeName': canonical.placeName,
-                'userName': canonical.userName,
-                'userPhotoUrl': canonical.userPhotoUrl,
-                'rating': canonical.rating,
-                'comment': canonical.comment,
-                'updatedAt': Timestamp.fromDate(canonical.updatedAt),
-              }),
+              () => docRef.update(_buildUpdatePayload(canonical)),
               tag: 'REVIEWS',
             );
           } else {
-            final payload = <String, dynamic>{
-              ...canonical.toJson(),
-              'createdAt': Timestamp.fromDate(canonical.createdAt),
-              'updatedAt': Timestamp.fromDate(canonical.updatedAt),
-            };
-            await runOptimisticWrite(
-              () => _collection.doc(docId).set(payload),
-              tag: 'REVIEWS',
-            );
+            // Defensively check whether the deterministic doc already exists
+            // (e.g. if reviews hadn't finished loading or exceeded pageLimit)
+            // so we update instead of overwriting immutable createdAt via set().
+            DocumentSnapshot<Map<String, dynamic>>? existingSnap;
+            try {
+              existingSnap = await docRef.get();
+            } on FirebaseException catch (e) {
+              'Could not verify existing review doc before create: ${e.code}'
+                  .appLog(tag: 'REVIEWS', level: AppLogLevel.warning);
+            }
+
+            if (existingSnap != null && existingSnap.exists) {
+              final existingCreatedAt = existingSnap.data() != null
+                  ? _fromSnapshot(existingSnap).createdAt
+                  : canonical.createdAt;
+              canonical = canonical.copyWith(createdAt: existingCreatedAt);
+              await runOptimisticWrite(
+                () => docRef.update(_buildUpdatePayload(canonical)),
+                tag: 'REVIEWS',
+              );
+            } else {
+              final payload = <String, dynamic>{
+                ...canonical.toJson(),
+                'createdAt': Timestamp.fromDate(canonical.createdAt),
+                'updatedAt': Timestamp.fromDate(canonical.updatedAt),
+              };
+              await runOptimisticWrite(
+                () => docRef.set(payload),
+                tag: 'REVIEWS',
+              );
+            }
           }
 
           _placeReviewsCache.invalidate(canonical.placeId);
@@ -172,8 +211,19 @@ class ReviewsRepo {
     return null;
   }
 
-  PlaceReview _fromDoc(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
-    final data = Map<String, dynamic>.from(doc.data());
+  Map<String, dynamic> _buildUpdatePayload(PlaceReview canonical) {
+    return {
+      'placeName': canonical.placeName,
+      'userName': canonical.userName,
+      'userPhotoUrl': canonical.userPhotoUrl,
+      'rating': canonical.rating,
+      'comment': canonical.comment,
+      'updatedAt': Timestamp.fromDate(canonical.updatedAt),
+    };
+  }
+
+  PlaceReview _fromSnapshot(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = Map<String, dynamic>.from(doc.data()!);
     data['id'] ??= doc.id;
     data['createdAt'] = _parseTimestampIso(data['createdAt']);
     data['updatedAt'] = _parseTimestampIso(

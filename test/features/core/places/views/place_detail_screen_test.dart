@@ -173,5 +173,102 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('Great Wi-Fi and power outlets!'), findsOneWidget);
+    expect(find.text('Edit Your Review'), findsOneWidget);
+    expect(find.text('Write a Review'), findsNothing);
+
+    await tester.tap(find.text('Edit Your Review'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit Review'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextFormField),
+      'Updated quietness and fast Wi-Fi!',
+    );
+    await tester.tap(find.text('Update Review'));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(AppProps.normal);
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(reviewsCubit.state.reviewCountFor('place_1'), 2);
+    expect(find.text('Updated quietness and fast Wi-Fi!'), findsOneWidget);
+  });
+
+  testWidgets('disables review button while loading and shows Edit once user review loads', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    final completer = Completer<List<PlaceReview>>();
+    when(() => reviewsRepo.fetchReviewsForPlace('place_1', forceRefresh: false))
+        .thenAnswer((_) => completer.future);
+
+    final authCubit = AuthCubit(
+      repo: authRepo,
+      cleanupRegistry: cleanupRegistry,
+      analytics: analytics,
+    );
+    final favCubit = FavouritesCubit(
+      repo: favRepo,
+      analytics: analytics,
+      cleanupRegistry: cleanupRegistry,
+    );
+    final reviewsCubit = ReviewsCubit(
+      repo: reviewsRepo,
+      analytics: analytics,
+      cleanupRegistry: cleanupRegistry,
+    );
+    addTearDown(() async {
+      await authCubit.close();
+      await favCubit.close();
+      await reviewsCubit.close();
+    });
+
+    await favCubit.startObserving('u1');
+
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: authCubit),
+          BlocProvider.value(value: favCubit),
+          BlocProvider.value(value: reviewsCubit),
+        ],
+        child: MaterialApp(
+          theme: materialLightTheme,
+          home: const PlaceDetailScreen(place: samplePlace),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Loading Reviews...'), findsOneWidget);
+    await tester.tap(
+      find.text('Loading Reviews...'),
+      warnIfMissed: false,
+    );
+    await tester.pump();
+    expect(find.text('Rate & Review'), findsNothing);
+
+    final ownReview = PlaceReview(
+      id: 'place_1_u1',
+      placeId: 'place_1',
+      placeName: 'NUST Central Library',
+      userId: 'u1',
+      userName: 'Ali Khan',
+      rating: 4,
+      comment: 'Already reviewed this spot.',
+      createdAt: DateTime(2026, 12, 11),
+      updatedAt: DateTime(2026, 12, 11),
+    );
+    completer.complete([ownReview]);
+    await tester.pump();
+    await tester.pump(AppProps.normal);
+    await tester.pump(const Duration(seconds: 1));
+
+    expect(find.text('Edit Your Review'), findsOneWidget);
+    expect(find.text('Write a Review'), findsNothing);
   });
 }

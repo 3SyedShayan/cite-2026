@@ -43,6 +43,9 @@ class FocusCubit extends Cubit<FocusState> {
   StreamSubscription<List<Map<String, dynamic>>>? _sessionsSub;
   Future<void>? _restoreFuture;
   String? _uid;
+  bool _focusAlertsEnabled = true;
+
+  bool get focusAlertsEnabled => _focusAlertsEnabled;
 
   FocusCubit({
     FocusRepo? repo,
@@ -171,9 +174,38 @@ class FocusCubit extends Cubit<FocusState> {
     );
 
     if (!session.isPaused && !session.hasCompleted) {
+      if (_focusAlertsEnabled && session.targetEndAt != null) {
+        await _notifications.scheduleFocusCompletion(
+          sessionId: session.sessionId,
+          plannedMinutes: session.plannedMinutes,
+          scheduledAt: session.targetEndAt!,
+        );
+      } else {
+        await _notifications.cancelFocusCompletion();
+      }
       _startTicker();
     } else {
       _stopTicker();
+    }
+  }
+
+  /// Syncs the user's focus completion alert preference with any running timer.
+  Future<void> setFocusAlertsEnabled(bool enabled) async {
+    _focusAlertsEnabled = enabled;
+    final current = state.activeSession;
+    if (current != null &&
+        !current.isPaused &&
+        !current.hasCompleted &&
+        current.targetEndAt != null) {
+      if (enabled) {
+        await _notifications.scheduleFocusCompletion(
+          sessionId: current.sessionId,
+          plannedMinutes: current.plannedMinutes,
+          scheduledAt: current.targetEndAt!,
+        );
+      } else {
+        await _notifications.cancelFocusCompletion();
+      }
     }
   }
 
@@ -225,11 +257,13 @@ class FocusCubit extends Cubit<FocusState> {
       startedAt: now,
       targetEndAt: targetEndAt,
     );
-    await _notifications.scheduleFocusCompletion(
-      sessionId: session.sessionId,
-      plannedMinutes: plannedMinutes,
-      scheduledAt: targetEndAt,
-    );
+    if (_focusAlertsEnabled) {
+      await _notifications.scheduleFocusCompletion(
+        sessionId: session.sessionId,
+        plannedMinutes: plannedMinutes,
+        scheduledAt: targetEndAt,
+      );
+    }
 
     if (!isClosed) {
       emit(state.copyWith(activeSession: session, tickNow: now));
@@ -294,11 +328,13 @@ class FocusCubit extends Cubit<FocusState> {
       startedAt: resumed.startedAt,
       targetEndAt: nextEnd,
     );
-    await _notifications.scheduleFocusCompletion(
-      sessionId: resumed.sessionId,
-      plannedMinutes: resumed.plannedMinutes,
-      scheduledAt: nextEnd,
-    );
+    if (_focusAlertsEnabled) {
+      await _notifications.scheduleFocusCompletion(
+        sessionId: resumed.sessionId,
+        plannedMinutes: resumed.plannedMinutes,
+        scheduledAt: nextEnd,
+      );
+    }
     await _repo.saveActiveSession(resumed.toJson());
 
     if (!isClosed) {
@@ -445,10 +481,12 @@ class FocusCubit extends Cubit<FocusState> {
       targetEndAt: completed.targetEndAt,
       hasCompleted: true,
     );
-    await _notifications.triggerFocusCompletionNow(
-      sessionId: completed.sessionId,
-      plannedMinutes: completed.plannedMinutes,
-    );
+    if (_focusAlertsEnabled) {
+      await _notifications.triggerFocusCompletionNow(
+        sessionId: completed.sessionId,
+        plannedMinutes: completed.plannedMinutes,
+      );
+    }
     if (!isClosed) {
       emit(state.copyWith(activeSession: completed, tickNow: now));
     }
