@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/features/support/connectivity/viewmodel/notifier.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/features/support/connectivity/viewmodel/notifier.dart';
 
 part '_compact_offline_bar.dart';
 part '_full_offline_layer.dart';

@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:beat_scroll/services/connectivity/connectivity_service.dart';
-import 'package:beat_scroll/services/connectivity/connectivity_status.dart';
-import 'package:beat_scroll/services/logging/app_log.dart';
+import 'package:detox/services/connectivity/connectivity_service.dart';
+import 'package:detox/services/connectivity/connectivity_status.dart';
+import 'package:detox/services/logging/app_log.dart';
 
 part 'state.dart';
 

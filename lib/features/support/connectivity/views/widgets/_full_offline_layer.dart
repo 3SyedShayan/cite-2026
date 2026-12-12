@@ -51,7 +51,7 @@ class _FullOfflineLayer extends StatelessWidget {
                       Space.y.t08,
                       Text(
                         'Check your Wi‑Fi or mobile data, then try again. '
-                        'Beat Scroll needs a working connection.',
+                        'Detox needs a working connection.',
                         textAlign: TextAlign.center,
                         style: AppText.b2.copyWith(
                           color: AppTheme.c.subText,
