@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/configs/configs.dart';
 
 class StackCenter extends StatelessWidget {
   const StackCenter({super.key, this.onLeft, this.onRight, this.center});

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/configs/configs.dart';
 
 /// [AppTouch]is a wrapper for [InkWell] that removes the splash effect.
 /// This is useful when you want to use the InkWell widget but don't want the splash effect.

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/shared/widgets/headless/focus_handler.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/shared/widgets/headless/focus_handler.dart';
 
 /// Flexible bottom-sheet base. Compose via named params — no required fields.
 ///

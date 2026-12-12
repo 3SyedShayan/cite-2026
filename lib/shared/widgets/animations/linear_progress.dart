@@ -1,4 +1,4 @@
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/configs/configs.dart';
 import 'package:flutter/material.dart';
 
 class AnimatedLinearProgress extends StatelessWidget {

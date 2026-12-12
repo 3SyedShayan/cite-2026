@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/shared/widgets/headless/app_touch.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/shared/widgets/headless/app_touch.dart';
 
 /// Standard circular pop/back button matching [AppIconButton] geometry.
 class AppBackButton extends StatelessWidget {

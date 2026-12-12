@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
 import 'package:intl/intl.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/shared/widgets/forms/app_form_base.dart';
-import 'package:beat_scroll/shared/widgets/forms/text_input/text_input.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/shared/widgets/forms/app_form_base.dart';
+import 'package:detox/shared/widgets/forms/text_input/text_input.dart';
 
 class AppFormDateInput extends StatelessWidget {
   const AppFormDateInput({

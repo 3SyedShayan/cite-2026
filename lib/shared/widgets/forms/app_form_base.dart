@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/configs/configs.dart';
 
 part '_enums.dart';
 part '_model.dart';

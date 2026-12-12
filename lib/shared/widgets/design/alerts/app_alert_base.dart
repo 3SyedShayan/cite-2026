@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/configs/configs.dart';
 
 /// A single action rendered in [AppAlertBase]'s divided action row.
 class AppAlertAction {
@@ -21,7 +21,7 @@ class AppAlertAction {
 /// showAppAlert(
 ///   context,
 ///   icon: const Icon(LucideIcons.logOut),
-///   title: 'Sign out of Beat Scroll?',
+///   title: 'Sign out of Detox?',
 ///   subtitle: 'Are you sure you want to log out of your campus account?',
 ///   actions: [
 ///     AppAlertAction(label: 'Cancel', onTap: () => Navigator.pop(context)),

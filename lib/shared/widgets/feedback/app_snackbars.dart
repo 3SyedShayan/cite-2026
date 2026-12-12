@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/router/router.dart';
-import 'package:beat_scroll/services/logging/app_log.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/router/router.dart';
+import 'package:detox/services/logging/app_log.dart';
 
 /// Contract for global snackbar notification services.
 abstract interface class ISnackbarService {

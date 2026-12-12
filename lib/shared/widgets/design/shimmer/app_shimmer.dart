@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/configs/configs.dart';
 
 /// A global, reusable shimmer loading container that wraps the [shimmer] package.
 ///

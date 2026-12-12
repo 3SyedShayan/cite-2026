@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/shared/widgets/forms/decorations/app_input_decorations.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/shared/widgets/forms/decorations/app_input_decorations.dart';
 
 double get appDropdownMenuMaxHeight {
   final h = (AppMedia.height * 0.42);

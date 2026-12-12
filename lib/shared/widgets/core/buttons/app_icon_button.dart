@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/shared/widgets/headless/app_touch.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/shared/widgets/headless/app_touch.dart';
 
 /// Standard circular icon action button for screen headers and toolbars.
 class AppIconButton extends StatelessWidget {

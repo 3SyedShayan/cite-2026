@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_form_builder/flutter_form_builder.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/shared/widgets/forms/app_form_base.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/shared/widgets/forms/app_form_base.dart';
 
 part 'content.dart';
 

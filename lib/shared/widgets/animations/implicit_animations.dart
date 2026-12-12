@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/configs/configs.dart';
 
 extension ImplicitAnimationExtension on Widget {
   Widget withAnimatedOpacity({

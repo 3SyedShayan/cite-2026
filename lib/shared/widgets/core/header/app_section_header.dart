@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/shared/widgets/headless/app_touch.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/shared/widgets/headless/app_touch.dart';
 
 /// Visual hierarchy level for [AppSectionHeader].
 enum AppSectionHeaderStyle {

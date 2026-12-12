@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/configs/configs.dart';
 
 class AppErrorBanner extends StatelessWidget {
   final String message;

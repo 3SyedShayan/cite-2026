@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/shared/widgets/core/buttons/button.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/shared/widgets/core/buttons/button.dart';
 
 /// Unified empty-state view for directories, inboxes, and filtered lists.
 class AppEmptyState extends StatelessWidget {

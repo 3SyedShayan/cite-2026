@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/shared/widgets/animations/bottom_animation.dart';
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/shared/widgets/animations/bottom_animation.dart';
+import 'package:detox/configs/configs.dart';
 
 part '_enums.dart';
 part '_model.dart';

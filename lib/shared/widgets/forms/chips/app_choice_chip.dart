@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/shared/widgets/headless/app_touch.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/shared/widgets/headless/app_touch.dart';
 
 /// Unified filter / selection pill chip powered strictly by [AppTheme] and [AppText].
 class AppChoiceChip extends StatelessWidget {

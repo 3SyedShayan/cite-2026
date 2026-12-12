@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/configs/configs.dart';
 import 'dart:math' as math;
 
 class RippleEffect extends StatefulWidget {

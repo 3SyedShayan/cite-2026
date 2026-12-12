@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/configs/configs.dart';
 
 /// Semantic color variant for [AppBadge].
 enum AppBadgeVariant {
@@ -11,7 +11,7 @@ enum AppBadgeVariant {
   neutral,
 }
 
-/// A compact status badge / pill used across Beat Scroll.
+/// A compact status badge / pill used across Detox.
 ///
 /// Typical usages:
 /// - User roles: "ADMIN", "MODERATOR", "STUDENT"

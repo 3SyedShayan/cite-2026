@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/configs/configs.dart';
 
 /// A reusable widget that displays decorative circles for a modern, minimal background design.
 /// Use this as a background layer in a Stack widget.

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/shared/widgets/core/buttons/app_back_button.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/shared/widgets/core/buttons/app_back_button.dart';
 
 enum _AppPageHeaderVariant { tab, page }
 
