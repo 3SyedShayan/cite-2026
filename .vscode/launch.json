@@ -2,17 +2,33 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "type": "sweetpad-lldb",
+            "name": "cite_2026 (debug)",
             "request": "launch",
-            "name": "Build and Launch (SweetPad)",
-            "preLaunchTask": "sweetpad: launch",
-            "stopAll": true
+            "type": "dart",
+            "program": "lib/main.dart",
+            "toolArgs": [
+                "--dart-define-from-file=.env.local.json"
+            ]
         },
         {
-            "type": "sweetpad-lldb",
-            "request": "attach",
-            "name": "Attach to Running App (SweetPad)",
-            "description": "Use this if the app is already running to avoid rebuild"
+            "name": "cite_2026 (profile)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "flutterMode": "profile",
+            "toolArgs": [
+                "--dart-define-from-file=.env.local.json"
+            ]
+        },
+        {
+            "name": "cite_2026 (release)",
+            "request": "launch",
+            "type": "dart",
+            "program": "lib/main.dart",
+            "flutterMode": "release",
+            "toolArgs": [
+                "--dart-define-from-file=.env.local.json"
+            ]
         }
     ]
 }

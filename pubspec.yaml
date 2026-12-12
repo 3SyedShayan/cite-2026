@@ -1,5 +1,5 @@
-name: beat_scroll
-description: "Beat Scroll mobile application."
+name: detox
+description: "Detox mobile application."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -28,6 +28,8 @@ dependencies:
   flutter_timezone: ^5.1.1
   form_builder_validators: ^11.3.0
   freezed_annotation: ^3.1.0
+  geolocator: ^14.0.1
+  google_maps_flutter: ^2.20.1
   google_sign_in: ^7.2.0
   home_widget: ^0.10.0
   http: ^1.7.0
@@ -59,6 +61,22 @@ flutter:
     - assets/images/
 
   fonts:
+    - family: Bricolage
+      fonts:
+        - asset: assets/fonts/Bricolage.ttf
+          weight: 700
+        - asset: assets/fonts/Bricolage.ttf
+          weight: 800
+
+    - family: Hanken
+      fonts:
+        - asset: assets/fonts/Hanken.ttf
+          weight: 400
+        - asset: assets/fonts/Hanken.ttf
+          weight: 500
+        - asset: assets/fonts/Hanken.ttf
+          weight: 600
+
     - family: Poppins
       fonts:
         - asset: assets/fonts/Poppins-Light.ttf
