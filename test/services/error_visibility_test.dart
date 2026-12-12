@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 import 'package:detox/configs/configs.dart';
 import 'package:detox/services/firebase/crash/crashlytics.dart';
 import 'package:detox/services/logging/app_log.dart';
@@ -84,6 +87,37 @@ void main() {
       expect(reset.isDefault, isTrue);
       expect(reset.hasError, isFalse);
       expect(reset.fault, isNull);
+    });
+  });
+
+  group('HttpFault formatting', () {
+    test('extracts nested Google Places error message instead of raw Map string', () {
+      final response = http.Response(
+        jsonEncode({
+          'error': {
+            'code': 403,
+            'message': 'API key expired',
+            'status': 'PERMISSION_DENIED',
+          },
+        }),
+        403,
+      );
+
+      final fault = HttpFault<void>.fromResponse(response, StackTrace.current);
+      expect(fault.message, 'API key expired');
+    });
+
+    test('maps low-level socket ClientException to friendly network message', () {
+      final ex = http.ClientException(
+        'Failed host lookup: places.googleapis.com',
+        Uri.parse('https://places.googleapis.com/v1/places:searchNearby'),
+      );
+
+      final fault = HttpFault<void>.fromClientException(ex, StackTrace.current);
+      expect(
+        fault.message,
+        'Network error. Please check your internet connection and try again.',
+      );
     });
   });
 

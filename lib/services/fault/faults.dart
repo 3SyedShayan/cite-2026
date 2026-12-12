@@ -65,31 +65,28 @@ final class HttpFault<T> extends Fault<T> {
 
     final HttpFailure httpFailure = switch (decoded) {
       final String message => (
-        message: message,
+        message: message.trim().isNotEmpty
+            ? message
+            : _fallbackHttpMessage(statusCode),
         data: {'message': message},
         status: statusCode,
       ),
       final Map<String, dynamic> map when map.containsKey('data') => (
-        message: _extractMessage(map),
+        message: _extractMessage(map, statusCode: statusCode),
         data: map['data'] is Map<String, dynamic>
             ? map['data'] as Map<String, dynamic>
             : map,
         status: statusCode,
       ),
-      final Map<String, dynamic> map when map.containsKey('message') => (
-        message: map['message']?.toString() ?? 'UNKNOWN-ERROR',
-        data: {'message': map['message']},
-        status: statusCode,
-      ),
       final Map<String, dynamic> map => (
-        message: _extractMessage(map),
+        message: _extractMessage(map, statusCode: statusCode),
         data: map,
         status: statusCode,
       ),
       _ => (
-        message: response.body.isNotEmpty
+        message: response.body.trim().isNotEmpty
             ? response.body
-            : 'HTTP error with status: $statusCode',
+            : _fallbackHttpMessage(statusCode),
         data: <String, dynamic>{},
         status: statusCode,
       ),
@@ -107,8 +104,20 @@ final class HttpFault<T> extends Fault<T> {
     http.ClientException ex,
     StackTrace stackTrace,
   ) {
+    final lower = ex.message.toLowerCase();
+    final isConnectivityError =
+        lower.contains('failed host lookup') ||
+        lower.contains('socketexception') ||
+        lower.contains('connection refused') ||
+        lower.contains('connection closed') ||
+        lower.contains('network is unreachable');
+
+    final userMessage = isConnectivityError
+        ? 'Network error. Please check your internet connection and try again.'
+        : ex.message;
+
     final httpFailure = (
-      message: ex.message,
+      message: userMessage,
       data: {'uri': ex.uri?.toString()},
       status: null,
     );
@@ -121,11 +130,39 @@ final class HttpFault<T> extends Fault<T> {
   }
 
   /// Extracts a meaningful error message from the response map.
-  static String _extractMessage(Map<String, dynamic> map) {
-    return map['message']?.toString() ??
-        map['error']?.toString() ??
-        map['detail']?.toString() ??
-        'UNKNOWN-ERROR';
+  static String _extractMessage(Map<String, dynamic> map, {int? statusCode}) {
+    final msg = map['message']?.toString().trim();
+    if (msg != null && msg.isNotEmpty) return msg;
+
+    final error = map['error'];
+    if (error is Map) {
+      final nestedMsg = error['message']?.toString().trim();
+      if (nestedMsg != null && nestedMsg.isNotEmpty) return nestedMsg;
+      final nestedStatus = error['status']?.toString().trim();
+      if (nestedStatus != null && nestedStatus.isNotEmpty) return nestedStatus;
+    } else if (error is String && error.trim().isNotEmpty) {
+      return error.trim();
+    }
+
+    final detail = map['detail']?.toString().trim();
+    if (detail != null && detail.isNotEmpty) return detail;
+
+    return _fallbackHttpMessage(statusCode);
+  }
+
+  static String _fallbackHttpMessage(int? statusCode) {
+    if (statusCode == 429) {
+      return 'Too many requests. Please wait a moment and try again.';
+    }
+    if (statusCode == 401 || statusCode == 403) {
+      return 'Service access denied. Please try again later.';
+    }
+    if (statusCode != null && statusCode >= 500) {
+      return 'Service is temporarily unavailable. Please try again later.';
+    }
+    return statusCode != null
+        ? 'Request failed (HTTP $statusCode). Please try again.'
+        : 'Request failed. Please try again.';
   }
 }
 
