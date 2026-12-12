@@ -1,4 +1,4 @@
-# Beat Scroll — Antigravity Agent Context Harness
+# Detox — Antigravity Agent Context Harness
 
 This repository uses a **Documentation Context Harness**. Antigravity must follow this harness protocol for every user request.
 

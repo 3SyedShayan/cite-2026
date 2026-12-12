@@ -1,4 +1,4 @@
-# Flutter Architecture — Beat Scroll
+# Flutter Architecture — Detox
 
 > For the full configs API — Space system, navigation shortcuts, typography, theme tokens, extensions — see **[docs/conventions/CONFIGS.md](../conventions/CONFIGS.md)**.
 > For the state management guide, see **[docs/conventions/STATE_MANAGEMENT.md](../conventions/STATE_MANAGEMENT.md)**.
@@ -10,7 +10,7 @@
 
 **Domain Separation, Strict Unidirectional Data Flow & Mobile-Only Target.**
 
-Beat Scroll adopts a production-grade architecture designed for high scalability, loose coupling, and maintainability:
+Detox adopts a production-grade architecture designed for high scalability, loose coupling, and maintainability:
 1. **Clear Separation of Concerns**: UI layout is completely separated from screen controller state (`_ScreenState`), which is separated from business logic (`Cubit`), domain data abstraction (`Repo`), and raw data integrations (`DataProvider`).
 2. **Strict Unidirectional Data Flow**: State and events move strictly in one direction. Views never touch repositories or Firebase directly.
 3. **Short File Names & Domain Folders**: No bloated names like `user_management_repository.dart`. Files are grouped into focused domain folders (`repos/user/`, `blocs/user/`, `core/models/user/`) with short names (`cubit.dart`, `state.dart`, `user_repo.dart`, `user.dart`).
@@ -22,7 +22,7 @@ Beat Scroll adopts a production-grade architecture designed for high scalability
 
 ## 🗺️ Feature-First Directory Map & Pragmatic Tiering
 
-Beat Scroll uses a **feature-first organization**, separated into campus domain features (`lib/features/core/`) and app support utilities (`lib/features/support/`). To eliminate unnecessary code bloat while preserving architectural integrity, we adopt **pragmatic tiering**:
+Detox uses a **feature-first organization**, separated into campus domain features (`lib/features/core/`) and app support utilities (`lib/features/support/`). To eliminate unnecessary code bloat while preserving architectural integrity, we adopt **pragmatic tiering**:
 
 - **Tier A (Domain Modules — Communities, Events, Chats, Internships, Stories, Auth)**:
   - Adopts full separation: 4-part repository facade (`_repo.dart`, `_data_provider.dart`, `_parser.dart`, `_mocks.dart`), Freezed domain models, dedicated `_state.dart` controllers for forms/interactions, and subwidget extraction.
@@ -161,8 +161,8 @@ lib/features/<feature>/repositories/
 ```dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
-import 'package:beat_scroll/services/fault/faults.dart';
-import 'package:beat_scroll/services/firebase/collections.dart';
+import 'package:detox/services/fault/faults.dart';
+import 'package:detox/services/firebase/collections.dart';
 
 part '<domain>_data_provider.dart';
 part '<domain>_parser.dart';
@@ -287,10 +287,10 @@ Every feature manages its business state under `lib/features/<feature>/viewmodel
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/features/auth/models/user.dart';
-import 'package:beat_scroll/features/auth/repositories/auth_repo.dart';
-import 'package:beat_scroll/services/fault/faults.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/features/auth/models/user.dart';
+import 'package:detox/features/auth/repositories/auth_repo.dart';
+import 'package:detox/services/fault/faults.dart';
 
 part 'state.dart';
 
@@ -379,8 +379,8 @@ lib/features/communities/views/communities/
 // lib/ui/screens/home/home.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/ui/widgets/core/screen/screen.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/ui/widgets/core/screen/screen.dart';
 
 part '_state.dart';
 part 'widgets/_header.dart';

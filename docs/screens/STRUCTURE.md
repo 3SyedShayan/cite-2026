@@ -1,4 +1,4 @@
-# Screen Structure — Beat Scroll
+# Screen Structure — Detox
 
 > Follow the folder layout and part-file wiring below when creating new screens.
 
@@ -79,9 +79,9 @@ The main screen file (`<screen_name>.dart`) is strictly a **layout composition c
 ```dart
 // home.dart
 import 'package:flutter/material.dart';
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/configs/configs.dart';
 import 'package:provider/provider.dart';
-import 'package:beat_scroll/ui/widgets/core/screen/screen.dart';
+import 'package:detox/ui/widgets/core/screen/screen.dart';
 
 part '_state.dart';
 part 'widgets/_header.dart';

@@ -1,11 +1,11 @@
-# Configs Layer Reference — Beat Scroll
+# Configs Layer Reference — Detox
 
 > `lib/configs/` is the UI foundation layer. Everything that touches spacing, color, typography, navigation, or shared Dart extensions lives here.
 > Read this before writing any UI code — most raw `EdgeInsets`, `SizedBox`, `TextStyle`, and `Navigator` calls are replaced by these APIs.
 
 Import everything with a single import:
 ```dart
-import 'package:beat_scroll/configs/configs.dart';
+import 'package:detox/configs/configs.dart';
 ```
 
 ---

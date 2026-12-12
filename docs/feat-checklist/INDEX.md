@@ -1,10 +1,15 @@
-# Feature Checklists — Beat Scroll
+# Feature Checklists — Detox
 
 Add a checklist markdown file here for each domain feature to track completion criteria and verification.
 
 ## Active Checklists
 
-_No domain feature checklists added yet._
+- [Authentication (`auth.md`)](auth.md)
+- [Focus Timer (`focus.md`)](focus.md)
+- [Progress & Heatmap (`progress.md`)](progress.md)
+- [Rewards & Weekly Leaderboard (`rewards.md`)](rewards.md)
+- [Settings & Theme (`settings.md`)](settings.md)
+- [Nearby Study Places, Favourites & Reviews (`places.md`)](places.md)
 
 ---
 

@@ -1,4 +1,4 @@
-# Architecture Decisions — Beat Scroll
+# Architecture Decisions — Detox
 
 Lightweight ADR log. Each decision records what was chosen, why, and what it rules out.
 New decisions go here when made — not in chat. This is what the agent reads.
@@ -73,7 +73,7 @@ Files use short, concise names (`cubit.dart`, `state.dart`, `<feature>_repo.dart
 
 ## ADR-007: Single-Environment Firebase Setup
 
-**Decision:** Beat Scroll runs as a single-environment setup using `DefaultFirebaseOptions.currentPlatform` in `lib/firebase_options.dart` without dev/prod build flavors.
+**Decision:** Detox runs as a single-environment setup using `DefaultFirebaseOptions.currentPlatform` in `lib/firebase_options.dart` without dev/prod build flavors.
 **Why:** Keeps bootstrap and native build configuration simple while establishing core features.
 **Rules out:** Multi-flavor runtime switching unless introduced later.
 **Date:** 2026-12
@@ -154,7 +154,7 @@ Files use short, concise names (`cubit.dart`, `state.dart`, `<feature>_repo.dart
 
 ## ADR-015: Mobile-Only Target (Decommissioning Web Admin)
 
-**Decision:** Beat Scroll targets mobile only (iOS and Android). The Web Admin portal is decommissioned from this application target.
+**Decision:** Detox targets mobile only (iOS and Android). The Web Admin portal is decommissioned from this application target.
 **Why:** Focuses the application entirely on student and campus community engagement on mobile devices. Eliminates multi-platform responsive desktop shell overhead, web-specific routing, and dual-surface code maintenance.
 **Rules out:** Flutter web targets, desktop shells, web-only controllers and views.
 **Date:** 2026-09
@@ -181,7 +181,7 @@ Files use short, concise names (`cubit.dart`, `state.dart`, `<feature>_repo.dart
 
 ## ADR-018: Zero Barrel Files (Direct Explicit Imports Only)
 
-**Decision:** The project strictly prohibits barrel files (`export '...';`, `index.dart`, `<category>.dart`, `<feature>.dart` re-export aggregators). Every Dart file must directly import the exact source file defining the needed symbols (e.g., `import 'package:beat_scroll/features/core/communities/models/community.dart';`).
+**Decision:** The project strictly prohibits barrel files (`export '...';`, `index.dart`, `<category>.dart`, `<feature>.dart` re-export aggregators). Every Dart file must directly import the exact source file defining the needed symbols (e.g., `import 'package:detox/features/core/communities/models/community.dart';`).
 **Why:**
 - Barrel files obscure the true dependency structure between files and layers.
 - They dramatically increase the risk of accidental circular dependencies.
@@ -197,10 +197,49 @@ Files use short, concise names (`cubit.dart`, `state.dart`, `<feature>_repo.dart
 
 **Decision:** No backward compatibility layers, legacy wrappers, deprecated methods (`@deprecated`), compatibility aliases, or migration shims are permitted in the codebase. When an API, data model, route, or design token changes, all call sites across the application are refactored immediately and old code is removed in the same atomic change.
 **Why:**
-- Beat Scroll is an active greenfield mobile application, not a multi-year legacy public library.
+- Detox is an active greenfield mobile application, not a multi-year legacy public library.
 - Maintaining compatibility shims adds dead code, increases cognitive burden, and causes divergent coding conventions.
 - It prevents subtle bugs caused by lingering fallback execution paths.
 - It ensures the codebase remains canonical, lean, and aligned with modern Dart & Flutter best practices at all times.
 **Rules out:** `@deprecated` shims, forwarding methods, dual-signature APIs, legacy fallback branches, and obsolete code retained "just in case" for backward compatibility.
 **Date:** 2026-10
+
+---
+
+## ADR-020: Google Sign-In Only Authentication
+
+**Decision:** Detox authentication uses Google Sign-In exclusively (`google_sign_in` + `firebase_auth`), with automatic `users/{uid}` Firestore profile creation on first sign-in and logout cleanup wired through `SignOutCleanupRegistry`.
+**Why:** Reduces onboarding friction for students, avoids password storage/reset UX overhead, and leverages `google_sign_in` + `firebase_auth` already configured in the project.
+**Rules out:** Email/password registration and login forms, password-reset flows, and anonymous authentication unless explicitly introduced later.
+**Date:** 2026-12
+
+---
+
+## ADR-021: Paid Google Places API for Nearby Study Places
+
+**Decision:** Nearby libraries, study centres, and suitable cafés are fetched from the paid Google Places API behind the Map-only repository boundary (`BaseApi` + `TtlCache` caching, Haversine distance calculation, proximity sorting, keyword search, and category filters). Whether the Nearby Places UI displays a List, Map, or toggle is deferred until that feature is built.
+**Why:** Paid Google Places data provides rich, accurate venue metadata (categories, addresses, coordinates, ratings/details) while `TtlCache` and the repository boundary prevent redundant API billing and keep external schemas out of Cubits and Views.
+**Rules out:** Overpass/OpenStreetMap Places API as primary source, HTML scraping, or direct/uncached Places API calls inside UI widgets or cubits.
+**Date:** 2026-12
+
+---
+
+## ADR-022: Isolated, Easily Removable Debug Focus Timer Shortcut
+
+**Decision:** The Focus Timer may include a dev-only short-duration / fast-forward test option gated behind both `kDebugMode` and a single centralized compile-time toggle constant (e.g. `kEnableDebugFocusTimer`) isolated in one location, so it can be disabled with one boolean flip or cleanly deleted before release without modifying production timer logic.
+**Why:** Enables rapid testing and demos of session completion, points, daily goal progress, and streaks without waiting 25–60 minutes, while guaranteeing release builds never expose test durations.
+**Rules out:** Scattered `kDebugMode` branches across widgets/cubits or shipping debug timer presets in release builds.
+**Date:** 2026-12
+
+---
+
+## ADR-023: Focus Timer Wall-Clock Semantics, Local-Date Streaks & Offline-Resilient Favourites
+
+**Decision:**
+- **Focus Timer:** Track running sessions via wall-clock `targetEndAt` timestamps (and `remainingSeconds` while paused), recalculating on app resume via `WidgetsBindingObserver` and scheduling completion alerts with `flutter_local_notifications`.
+- **Streaks:** Compute daily streaks using local calendar date keys (`YYYY-MM-DD`) rather than raw 24-hour UTC diffs.
+- **Favourites & Reviews:** Store lightweight place snapshots in `users/{uid}/favourites/{placeId}` so My Favourites works offline/when Places API is unavailable, and store reviews in a top-level `reviews/{reviewId}` collection (`placeId`, `userId`, `rating`, `comment`, `createdAt`).
+**Why:** Wall-clock timestamps prevent timer drift when OSes suspend Dart timers in the background; local calendar date keys avoid breaking late-night study streaks; snapshot favourites provide instant offline access; a top-level `reviews` collection serves Place Details, per-user review lists, and optional admin moderation without collection-group index complexity.
+**Rules out:** Pure `Timer.periodic` tick-decrement timers, raw UTC 24h streak math, and ID-only favourites that fail offline.
+**Date:** 2026-12
 

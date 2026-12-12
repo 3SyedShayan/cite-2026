@@ -1,6 +1,6 @@
-# Firebase & Backends — Beat Scroll
+# Firebase & Backends — Detox
 
-Firebase provides the core backend and observability stack for Beat Scroll (Auth, Cloud Firestore, Crashlytics, Analytics, and Performance), alongside REST endpoints via `BaseApi` (`lib/services/http/api.dart`) when external services are needed.
+Firebase provides the core backend and observability stack for Detox (Auth, Cloud Firestore, Crashlytics, Analytics, and Performance), alongside REST endpoints via `BaseApi` (`lib/services/http/api.dart`) when external services are needed.
 
 ---
 

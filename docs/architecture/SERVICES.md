@@ -1,4 +1,4 @@
-# Infrastructure Services & Telemetry — Beat Scroll
+# Infrastructure Services & Telemetry — Detox
 
 > Source of truth for app-wide infrastructure services living in `lib/services/` and `lib/core/services/`.
 > Every feature module, data provider, cubit, and screen must follow these service conventions to ensure consistent error handling, telemetry, logging, and data access.
@@ -52,7 +52,7 @@ lib/
 
 ## 1. Universal Error Handling (`lib/services/fault/faults.dart`)
 
-Beat Scroll mandates the **`Fault` sealed class pattern** for all operations. Views and Cubits never deal with raw external SDK exceptions (`FirebaseAuthException`, `FirebaseException`, `ClientException`). All external exceptions are caught in DataProviders and converted to a typed `Fault`.
+Detox mandates the **`Fault` sealed class pattern** for all operations. Views and Cubits never deal with raw external SDK exceptions (`FirebaseAuthException`, `FirebaseException`, `ClientException`). All external exceptions are caught in DataProviders and converted to a typed `Fault`.
 
 ### The `Fault` Hierarchy
 
@@ -244,7 +244,7 @@ Used when connecting to external university systems or REST endpoints:
 
 ## 7. Domain Event Tracking (`lib/core/services/analytics_service.dart`)
 
-Beat Scroll mandates type-safe domain analytics tracking for core user intent and key product conversions via `AnalyticsService.ins`.
+Detox mandates type-safe domain analytics tracking for core user intent and key product conversions via `AnalyticsService.ins`.
 
 ### Event Naming & Parameter Invariants
 1. **Naming Convention**: `snake_case` using `<noun>_<action>` or `<feature>_<action>` (e.g. `community_joined`, `community_left`, `community_created`, `event_rsvp_updated`).
@@ -270,7 +270,7 @@ AnalyticsService.ins.logEvent(
 
 ## 8. Firebase Performance Monitoring (`lib/services/firebase/performance.dart`)
 
-Beat Scroll tracks network queries, batch operations, and view-rendering latency using `firebase_performance` via `AppPerformance.trace`.
+Detox tracks network queries, batch operations, and view-rendering latency using `firebase_performance` via `AppPerformance.trace`.
 
 ### Performance Tracing Guidelines
 1. **Trace Naming Convention**: `<feature>_<operation>_duration` (e.g. `communities_fetch_duration`, `communities_create_duration`).

@@ -1,4 +1,4 @@
-# Beat Scroll — Testing
+# Detox — Testing
 
 How the test layer is wired, the patterns to follow, and the seams that make
 Firebase-backed code testable. Two skills generate the boilerplate:

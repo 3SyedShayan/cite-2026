@@ -1,6 +1,6 @@
-# Beat Scroll — System Overview
+# Detox — System Overview
 
-Beat Scroll is a Flutter mobile application targeting iOS and Android, structured around a feature-first modular architecture with centralized infrastructure services and a shared design system.
+Detox is a Flutter mobile application targeting iOS and Android, structured around a feature-first modular architecture with centralized infrastructure services and a shared design system.
 
 ## System Map
 
@@ -21,7 +21,7 @@ Beat Scroll is a Flutter mobile application targeting iOS and Android, structure
 ## Project Structure
 
 ```
-beat_scroll/
+detox/
 ├── lib/
 │   ├── features/          # Feature-first modules
 │   │   ├── core/<feat>/   # Core application features (starter: splash, home)

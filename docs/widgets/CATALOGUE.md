@@ -1,4 +1,4 @@
-# Widget Catalogue — Beat Scroll
+# Widget Catalogue — Detox
 
 > Always check this catalogue before writing custom UI. If a widget already exists, use it.
 
@@ -127,7 +127,7 @@ AppSectionHeader(
 
 ### `BottomBar` — `lib/shared/widgets/core/bottom_bar/bottom_bar.dart`
 
-Tab navigation bar for the five main Beat Scroll routes:
+Tab navigation bar for the five main Detox routes:
 - **Explore** (`AppRoutes.home`)
 - **Communities** (`AppRoutes.communities`)
 - **Events** (`AppRoutes.events`)
@@ -169,7 +169,7 @@ showAppModalSheet(
 showAppAlert(
   context,
   icon: const Icon(LucideIcons.log_out),
-  title: 'Sign out of Beat Scroll?',
+  title: 'Sign out of Detox?',
   subtitle: 'Your saved data and attendance stay saved.',
   actions: [
     AppAlertAction(label: 'Cancel', onTap: () => Navigator.pop(context)),
@@ -182,7 +182,7 @@ showAppAlert(
 
 ### `AppBadge` — `lib/shared/widgets/design/misc/app_badge.dart`
 
-Compact status badge / pill used for roles, statuses, and tags across Beat Scroll:
+Compact status badge / pill used for roles, statuses, and tags across Detox:
 
 ```dart
 AppBadge(label: 'ADMIN', variant: AppBadgeVariant.primary, icon: LucideIcons.shield)
@@ -455,7 +455,7 @@ KeepAlivePageView(
 
 ## Animations
 
-All shared animation primitives reside in `lib/shared/widgets/animations/`. Beat Scroll pairs these primitives with Flutter's built-in implicit animations to provide a responsive, polished user experience without visual noise.
+All shared animation primitives reside in `lib/shared/widgets/animations/`. Detox pairs these primitives with Flutter's built-in implicit animations to provide a responsive, polished user experience without visual noise.
 
 ### 🌟 Design Philosophy: Tasteful & Decent Motion
 1. **Purpose First**: Motion must guide user attention (e.g., orientation, spatial hierarchy, state continuity). Never animate simply for decoration.
@@ -471,7 +471,7 @@ All shared animation primitives reside in `lib/shared/widgets/animations/`. Beat
 
 ### Shared Animation Primitives (`lib/shared/widgets/animations/`)
 
-Every animation primitive in Beat Scroll exposes fluent extension methods on `Widget` (and numeric types where applicable) for unnested, clean composition:
+Every animation primitive in Detox exposes fluent extension methods on `Widget` (and numeric types where applicable) for unnested, clean composition:
 
 | Primitive / Extension | File Path | Best Used For |
 |---|---|---|
@@ -523,7 +523,7 @@ _ProfileCardSkeleton().withShimmer(enabled: state.isLoading);
 
 ### Flutter Implicit Animations Guide
 
-Beat Scroll supports both explicit widget composition and fluent extension wrappers for Flutter's implicit animations:
+Detox supports both explicit widget composition and fluent extension wrappers for Flutter's implicit animations:
 
 #### 1. `AnimatedSwitcher` / `.withAnimatedSwitcher()` — Shimmer to Content & State Swaps
 Always use `AnimatedSwitcher` when transitioning between loading skeletons (`AppShimmer`) and populated data, or between empty and loaded lists, to eliminate harsh visual pops:

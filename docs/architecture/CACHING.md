@@ -1,6 +1,6 @@
-# Caching & Delta Sync Architecture — Beat Scroll
+# Caching & Delta Sync Architecture — Detox
 
-> Source of truth for client-side caching, Firestore read optimization, and timestamp-based delta synchronization across Beat Scroll.
+> Source of truth for client-side caching, Firestore read optimization, and timestamp-based delta synchronization across Detox.
 > Designed to reduce Cloud Firestore read operations by **90%–98%**, deliver **instant (0ms) UI response** for cached entities, and eliminate stale data bugs.
 
 ---
@@ -163,7 +163,7 @@ Only contains metadata needed to display directory tiles, search cards, and the 
 
 ## 🗑️ Deletion Architecture & Tombstone Cleanup Strategy
 
-Because Cloud Firestore cannot return non-existent documents in `where('updatedAt', '>', lastSearchTime)` after a hard delete (`doc.delete()`), Beat Scroll adopts a **two-pronged deletion and tombstone strategy**:
+Because Cloud Firestore cannot return non-existent documents in `where('updatedAt', '>', lastSearchTime)` after a hard delete (`doc.delete()`), Detox adopts a **two-pronged deletion and tombstone strategy**:
 
 ### 1. Primary Strategy: Soft Deletes with Unfiltered Delta Queries
 When a community, event, or listing is deleted by an admin:
@@ -249,7 +249,7 @@ Logging out or resetting a session invokes a centralized 3-tier purge via `Cache
 
 ## 🌐 App-Wide Caching & Firebase Call Reduction Blueprint
 
-Delta synchronization and TTL caching extend across every feature in Beat Scroll. Below is the domain-by-domain strategy for minimizing Firestore read operations:
+Delta synchronization and TTL caching extend across every feature in Detox. Below is the domain-by-domain strategy for minimizing Firestore read operations:
 
 ### 1. Campus Events (`features/core/events/`)
 - **Delta Sync + Date Windowing**:
@@ -354,7 +354,7 @@ A frequent architectural question in feature development is:
 
 ### 2. The Repository Layer: The Single Best Place for Caching
 
-In Clean Architecture and Beat Scroll conventions, the **Repository Layer (`repositories/<feature>_repo.dart`)** is the single source of truth for domain data:
+In Clean Architecture and Detox conventions, the **Repository Layer (`repositories/<feature>_repo.dart`)** is the single source of truth for domain data:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐

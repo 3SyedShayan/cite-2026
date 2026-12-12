@@ -1,8 +1,8 @@
-# State Management — Beat Scroll
+# State Management — Detox
 
 ## Multi-Tier System, Strict Rules
 
-Beat Scroll uses a **feature-first architecture** with a strict division of responsibility across three tiers of state management:
+Detox uses a **feature-first architecture** with a strict division of responsibility across three tiers of state management:
 - **Feature-Internal State (`provider` / `ChangeNotifier`)**: Used internally within a feature/screen (`_ScreenState` or feature-scoped `ChangeNotifier` providers) for local UI, form, and feature-internal state.
 - **Cross-Feature / Connecting Features State (`flutter_bloc` / `Cubit` & `Bloc`)**: Used for business/domain state that connects different features or is shared across features, registered at root in `lib/app.dart`.
 - **Global Infrastructure Overlays (`flutter_riverpod`)**: Used for app-wide reactive infrastructure bridges such as `networkConnectivityProvider` (`lib/features/support/connectivity/`).
@@ -279,7 +279,7 @@ Screen(
 
 ## 5. Standardized Pagination Contracts (`PaginatedList<T>`)
 
-To prevent inconsistent scroll thresholds, duplicate network queries, and ad-hoc records across features (Communities, Events, Feed, Market, Chats), Beat Scroll enforces a single **Pagination Contract** from the database to the UI.
+To prevent inconsistent scroll thresholds, duplicate network queries, and ad-hoc records across features (Communities, Events, Feed, Market, Chats), Detox enforces a single **Pagination Contract** from the database to the UI.
 
 ### 1. The Core Pagination Container (`PaginatedList<T>`)
 
@@ -577,10 +577,10 @@ class _Body extends StatelessWidget {
 }
 
 // ❌ Importing via barrel files
-import 'package:beat_scroll/features/core/communities/models/models.dart'; // FORBIDDEN
+import 'package:detox/features/core/communities/models/models.dart'; // FORBIDDEN
 
 // ✅ Direct source import
-import 'package:beat_scroll/features/core/communities/models/community.dart'; // CORRECT
+import 'package:detox/features/core/communities/models/community.dart'; // CORRECT
 
 // ❌ Backward compatibility shim
 @deprecated

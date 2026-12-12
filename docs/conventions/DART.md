@@ -1,4 +1,4 @@
-# Dart Code Conventions — Beat Scroll
+# Dart Code Conventions — Detox
 
 Follow these rules for every file you touch.
 
@@ -139,7 +139,7 @@ AppButton(
 - Works in equality comparisons on the right-hand side: `style == .primary` ✓
 - Does NOT work as a standalone expression statement
 
-**Beat Scroll enums to always use shorthands for:**
+**Detox enums to always use shorthands for:**
 
 | Enum | Values |
 |---|---|
@@ -167,7 +167,7 @@ export 'event.dart';
 
 // Use instead:
 // Import the exact source file directly at each call site:
-import 'package:beat_scroll/features/core/auth/models/user.dart'; // correct
+import 'package:detox/features/core/auth/models/user.dart'; // correct
 ```
 
 ```dart
@@ -183,7 +183,7 @@ void oldMethod() => newMethod(); // WRONG — no backward compatibility shims
 
 ## Imports & Modularity: Zero Barrel Files
 
-Beat Scroll strictly prohibits **barrel files** (`index.dart`, `models.dart`, `<feature>.dart` re-exporting internal files with `export '...'`).
+Detox strictly prohibits **barrel files** (`index.dart`, `models.dart`, `<feature>.dart` re-exporting internal files with `export '...'`).
 
 ### Rules:
 1. **Direct Imports Only**: Every file must import only the exact file declaring the symbols it requires.
@@ -197,17 +197,17 @@ Beat Scroll strictly prohibits **barrel files** (`index.dart`, `models.dart`, `<
 
 ```dart
 // WRONG — importing via a barrel file
-import 'package:beat_scroll/features/core/communities/models/models.dart';
+import 'package:detox/features/core/communities/models/models.dart';
 
 // CORRECT — importing directly from the source file
-import 'package:beat_scroll/features/core/communities/models/community.dart';
+import 'package:detox/features/core/communities/models/community.dart';
 ```
 
 ---
 
 ## Code Evolution: Zero Backward Compatibility
 
-Beat Scroll does not maintain **backward compatibility layers**, legacy wrappers, deprecated fallbacks, or migration shims.
+Detox does not maintain **backward compatibility layers**, legacy wrappers, deprecated fallbacks, or migration shims.
 
 ### Rules:
 1. **No Deprecation Wrappers**: When renaming or updating a method, class, parameter, or property, **never** leave behind a `@deprecated` wrapper or forwarding shim.

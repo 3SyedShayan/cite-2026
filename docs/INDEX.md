@@ -1,4 +1,4 @@
-# Beat Scroll — Documentation Index
+# Detox — Documentation Index
 
 Start here for any deep-dive. Each doc covers one concern in full detail.
 For the orientation, see [AGENTS.md](../AGENTS.md).
@@ -32,7 +32,7 @@ For the orientation, see [AGENTS.md](../AGENTS.md).
 
 | Document | Read this when… |
 |---|---|
-| [features/CATALOGUE.md](features/CATALOGUE.md) | You need to know what each feature does, its scope, and key data models |
+| [features/CATALOGUE.md](features/CATALOGUE.md) | You need the Detox project brief, planned features, Firestore data layout, acceptance goals, or per-feature scope |
 
 ---
 

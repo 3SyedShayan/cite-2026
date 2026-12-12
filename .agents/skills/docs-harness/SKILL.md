@@ -1,11 +1,11 @@
 ---
 name: docs-harness
 description: >-
-  Executes the Beat Scroll documentation context harness workflow. Use whenever planning, implementing,
-  refactoring, or reviewing any feature, screen, widget, state management, or tests in beat_scroll.
+  Executes the Detox documentation context harness workflow. Use whenever planning, implementing,
+  refactoring, or reviewing any feature, screen, widget, state management, or tests in detox.
 ---
 
-# Beat Scroll Documentation Context Harness
+# Detox Documentation Context Harness
 
 This skill guides the agent through the context verification and execution lifecycle using the `/docs` documentation suite.
 
