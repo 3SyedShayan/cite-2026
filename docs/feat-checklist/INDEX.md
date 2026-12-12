@@ -9,6 +9,7 @@ Add a checklist markdown file here for each domain feature to track completion c
 - [Progress & Heatmap (`progress.md`)](progress.md)
 - [Rewards & Weekly Leaderboard (`rewards.md`)](rewards.md)
 - [Settings & Theme (`settings.md`)](settings.md)
+- [Home Screen Widgets (`home-widgets.md`)](home-widgets.md)
 - [Nearby Study Places, Favourites & Reviews (`places.md`)](places.md)
 
 ---

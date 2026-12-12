@@ -213,9 +213,17 @@ Registered in `MainMobileApp`'s `navigatorObservers`:
 
 ## 5. Local Notifications (`lib/services/notifications/`)
 
-Local alert notification service powered by `flutter_local_notifications`:
-- Managed by `LocalNotificationHandler.ins`.
-- Configured with high-importance Android channel (`methodChannel` in `configs.dart`).
+Local alert notification service powered by `flutter_local_notifications` and timezone-aware `zonedSchedule`:
+- Managed by `LocalNotificationHandler.ins` (initialized in `bootstrap.dart`, registers Android channels `detox_focus_live`, `detox_focus_done`, `detox_daily_goal_reminder`, and captures cold-launch tap details via `consumePendingLaunchResponse()`).
+- **Focus Timer Alerts**:
+  - `showOngoingFocus(...)` / `cancelOngoingFocus()` — silent persistent progress notification while a timer runs.
+  - `scheduleFocusCompletion(...)` / `triggerFocusCompletionNow(...)` / `cancelFocusCompletion()` — scheduled exact (with inexact fallback) or immediate foreground alert when a focus timer expires, gated by `AppSettings.focusAlertsEnabled`.
+- **Daily Study Goal Reminders**:
+  - `nextInstanceOfTime(hour, minute)` — DST-safe local wall-clock scheduling helper.
+  - `scheduleDailyGoalReminder(hour, minute)` / `cancelDailyGoalReminder()` / `triggerDailyGoalReminderNow()` — recurring daily reminder (`DateTimeComponents.time`) prompting the student to write down their study goals.
+- **Tap Routing**:
+  - `HomeScreen` (`_ScreenState`) listens to `LocalNotificationHandler.ins.responses` and `consumePendingLaunchResponse()` to navigate to the Focus tab (`focus_ongoing`, `focus_done:*`) or Dashboard tab (`daily_goal_reminder`).
+- **Custom Alerts**:
 
 ```dart
 // Trigger an immediate system notification banner

@@ -37,6 +37,7 @@
 | **Progress & Rewards** | `lib/features/core/progress/`, `rewards/` | Implemented | Activity heatmap (`1M`/`3M`/`6M`), local-date streaks, points (XP) engine, levels, 16 badges, daily quests & paginated XP history |
 | **University Leaderboard** | `lib/features/core/leaderboard/` | Implemented | Curated universities (`NUST`, `PAF-IAST`, `COMSATS`, `FAST`), single Settings dropdown, University Rank Card & Monday-start live weekly leaderboard |
 | **Settings & Theme** | `lib/features/support/settings/` | Implemented | Live Light/Dark/System `ThemeMode` persistence, daily study goal chips, week start, completion alert toggle |
+| **Home Screen Widgets** | `lib/features/support/home_widgets/` | Implemented | Native Android (`AppWidgetProvider`) & iOS (`WidgetKit`) motivation widgets: Daily Focus & Streak + Daily Quote & Quest, midnight rollover, deep links & Settings previews |
 | **Nearby Study Places** | `lib/features/core/places/` | Implemented | GPS permission + pinned NUST University (`33.645572, 72.990344`) anchor, Google Places API (New), Haversine distance, search & category filters, List + Google Maps toggle |
 | **Favourites & Reviews** | `lib/features/core/favourites/`, `reviews/` | Implemented | Place Details, offline-resilient My Favourites (`users/{uid}/favourites`), validated 1–5 star ratings & text reviews (`reviews/{placeId}_{uid}`) |
 | **Admin / Review Management** *(Optional)* | `lib/features/core/admin/` | Optional | Review moderation screen if prioritized later |
