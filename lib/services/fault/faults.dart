@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/services/logging/app_log.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/services/logging/app_log.dart';
 
 /// Represents the body and status code of a HTTP response that failed
 typedef HttpFailure = ({

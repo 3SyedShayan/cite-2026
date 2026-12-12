@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:beat_scroll/services/connectivity/connectivity_status.dart';
-import 'package:beat_scroll/services/fault/faults.dart';
-import 'package:beat_scroll/services/logging/app_log.dart';
+import 'package:detox/services/connectivity/connectivity_status.dart';
+import 'package:detox/services/fault/faults.dart';
+import 'package:detox/services/logging/app_log.dart';
 
 /// Microservice for monitoring and verifying internet connectivity.
 ///
@@ -255,7 +255,7 @@ class ConnectivityService {
             Uri.parse(url),
             headers: const {
               'Connection': 'close',
-              'User-Agent': 'beat_scroll/1.0 (reachability)',
+              'User-Agent': 'detox/1.0 (reachability)',
             },
           )
           .timeout(_httpTimeout);

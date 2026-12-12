@@ -6,12 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:beat_scroll/app.dart';
-import 'package:beat_scroll/configs/configs.dart';
-import 'package:beat_scroll/firebase_options.dart';
-import 'package:beat_scroll/services/firebase/crash/crashlytics.dart';
-import 'package:beat_scroll/services/logging/app_log.dart';
-import 'package:beat_scroll/services/logging/bloc_observer.dart';
+import 'package:detox/app.dart';
+import 'package:detox/configs/configs.dart';
+import 'package:detox/firebase_options.dart';
+import 'package:detox/services/firebase/crash/crashlytics.dart';
+import 'package:detox/services/logging/app_log.dart';
+import 'package:detox/services/logging/bloc_observer.dart';
+import 'package:detox/services/notifications/local.dart';
 
 Trace? appStartupTrace;
 Stopwatch? appStartupStopwatch;
@@ -48,7 +49,15 @@ Future<void> bootstrap() async {
     }
   }
 
-  // 3. Device orientation & runApp
+  // 3. Local notifications, device orientation & runApp
+  try {
+    await LocalNotificationHandler.ins.init();
+  } catch (e, st) {
+    'LocalNotificationHandler init failed: $e\n$st'.appLog(
+      level: AppLogLevel.warning,
+      tag: 'BOOTSTRAP',
+    );
+  }
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   runApp(const ProviderScope(child: MainMobileApp()));
 }

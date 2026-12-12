@@ -6,8 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/retry.dart';
 import 'package:supercharged/supercharged.dart';
-import 'package:beat_scroll/services/http/alice.dart';
-import 'package:beat_scroll/services/logging/app_log.dart';
+import 'package:detox/services/http/alice.dart';
+import 'package:detox/services/logging/app_log.dart';
 
 part 'urls.dart';
 

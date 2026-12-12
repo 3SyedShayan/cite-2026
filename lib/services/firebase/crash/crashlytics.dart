@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-import 'package:beat_scroll/services/fault/faults.dart';
-import 'package:beat_scroll/services/logging/app_log.dart';
-import 'package:beat_scroll/services/logging/route_logger.dart';
+import 'package:detox/services/fault/faults.dart';
+import 'package:detox/services/logging/app_log.dart';
+import 'package:detox/services/logging/route_logger.dart';
 part '_exts.dart';
 
 class EnhancedCrashlytics {
@@ -275,6 +275,10 @@ class EnhancedCrashlytics {
     if (userId != null) {
       await _firebaseCrashlytics?.setUserIdentifier(userId);
     }
+  }
+
+  Future<void> clearUserContext() async {
+    await _firebaseCrashlytics?.setUserIdentifier('');
   }
 
   /// --- ONLY FOR TESTING --- ///

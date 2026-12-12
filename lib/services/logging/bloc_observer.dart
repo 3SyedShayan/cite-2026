@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:beat_scroll/services/firebase/crash/crashlytics.dart';
-import 'package:beat_scroll/services/logging/app_log.dart';
+import 'package:detox/services/firebase/crash/crashlytics.dart';
+import 'package:detox/services/logging/app_log.dart';
 
 /// Global [BlocObserver] that ensures uncaught BLoC/Cubit errors are always
 /// logged to console and reported to Crashlytics.

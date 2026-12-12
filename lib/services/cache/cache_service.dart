@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:beat_scroll/services/cache/ttl_cache.dart';
+import 'package:detox/services/cache/ttl_cache.dart';
 
-/// Centralized Cache & Sync Coordinator for Beat Scroll.
+/// Centralized Cache & Sync Coordinator for Detox.
 ///
 /// Implements the 3-Tier caching stack:
 /// - Tier 1: In-Memory TTL Cache ([TtlCache]).
