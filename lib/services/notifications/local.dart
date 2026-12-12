@@ -31,6 +31,7 @@ class LocalNotificationHandler {
 
   static const int focusOngoingId = 2010;
   static const int focusCompleteId = 2011;
+  static const int dailyGoalReminderId = 2012;
 
   static const String focusLiveChannelId = 'detox_focus_live';
   static const String focusLiveChannelName = 'Active Focus Session';
@@ -42,12 +43,31 @@ class LocalNotificationHandler {
   static const String focusDoneChannelDescription =
       'Alerts when a focus timer finishes';
 
+  static const String dailyGoalChannelId = 'detox_daily_goal_reminder';
+  static const String dailyGoalChannelName = 'Daily Study Goal Reminders';
+  static const String dailyGoalChannelDescription =
+      'Daily reminder to write down your study goals';
+
+  static const String focusOngoingPayload = 'focus_ongoing';
   static const String focusDonePayloadPrefix = 'focus_done:';
+  static const String dailyGoalPayload = 'daily_goal_reminder';
+
+  static const String _dailyGoalTitle = 'Time to set your study goals';
+  static const String _dailyGoalBody =
+      'Take a minute to write down today\'s study goals and stay focused.';
 
   final StreamController<NotificationResponse> _responseController =
       StreamController<NotificationResponse>.broadcast();
 
   Stream<NotificationResponse> get responses => _responseController.stream;
+
+  NotificationResponse? _pendingLaunchResponse;
+
+  NotificationResponse? consumePendingLaunchResponse() {
+    final response = _pendingLaunchResponse;
+    _pendingLaunchResponse = null;
+    return response;
+  }
 
   bool _isInitialized = false;
   bool get isInitialized => _isInitialized;
@@ -97,7 +117,66 @@ class LocalNotificationHandler {
       },
     );
 
+    if (Platform.isAndroid) {
+      await _registerAndroidChannels();
+    }
+
+    try {
+      final launchDetails = await _plugin.getNotificationAppLaunchDetails();
+      if (launchDetails?.didNotificationLaunchApp == true &&
+          launchDetails?.notificationResponse != null) {
+        _pendingLaunchResponse = launchDetails!.notificationResponse;
+      }
+    } catch (e) {
+      'Failed to read notification launch details: $e'.appLog(
+        level: AppLogLevel.warning,
+        tag: 'LOCAL_NOTIFICATION',
+      );
+    }
+
     _isInitialized = true;
+  }
+
+  Future<void> _registerAndroidChannels() async {
+    final androidPlugin = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    if (androidPlugin == null) return;
+
+    const channels = [
+      AndroidNotificationChannel(
+        focusLiveChannelId,
+        focusLiveChannelName,
+        description: focusLiveChannelDescription,
+        importance: Importance.defaultImportance,
+        playSound: false,
+        enableVibration: false,
+      ),
+      AndroidNotificationChannel(
+        focusDoneChannelId,
+        focusDoneChannelName,
+        description: focusDoneChannelDescription,
+        importance: Importance.high,
+      ),
+      AndroidNotificationChannel(
+        dailyGoalChannelId,
+        dailyGoalChannelName,
+        description: dailyGoalChannelDescription,
+        importance: Importance.high,
+      ),
+    ];
+
+    for (final channel in channels) {
+      try {
+        await androidPlugin.createNotificationChannel(channel);
+      } catch (e) {
+        'Failed to register notification channel ${channel.id}: $e'.appLog(
+          level: AppLogLevel.warning,
+          tag: 'LOCAL_NOTIFICATION',
+        );
+      }
+    }
   }
 
   /// Requests notification permissions on Android 13+ and iOS.
@@ -197,7 +276,7 @@ class LocalNotificationHandler {
           android: androidDetails,
           iOS: iosDetails,
         ),
-        payload: 'focus_ongoing',
+        payload: focusOngoingPayload,
       );
     } catch (e) {
       'Failed to show ongoing focus notification: $e'.appLog(
@@ -234,45 +313,146 @@ class LocalNotificationHandler {
     }
 
     final tzDate = tz.TZDateTime.from(scheduledAt, tz.local);
-    final details = _buildFocusDoneDetails();
-    const title = 'Focus session complete!';
-    final body = 'Great work on your $plannedMinutes min study block.';
-    final payload = '$focusDonePayloadPrefix$sessionId';
+    return _zonedScheduleWithFallback(
+      id: focusCompleteId,
+      title: 'Focus session complete!',
+      body: 'Great work on your $plannedMinutes min study block.',
+      scheduledDate: tzDate,
+      details: _buildFocusDoneDetails(),
+      payload: '$focusDonePayloadPrefix$sessionId',
+      logLabel: 'focus completion',
+    );
+  }
 
+  /// Computes the next local [tz.TZDateTime] matching [hour] and [minute].
+  static tz.TZDateTime nextInstanceOfTime({
+    required int hour,
+    required int minute,
+    tz.TZDateTime? now,
+    tz.Location? location,
+  }) {
+    final loc = location ?? tz.local;
+    final base = now ?? tz.TZDateTime.now(loc);
+    final clampedHour = hour.clamp(0, 23);
+    final clampedMinute = minute.clamp(0, 59);
+    final today = tz.TZDateTime(
+      loc,
+      base.year,
+      base.month,
+      base.day,
+      clampedHour,
+      clampedMinute,
+    );
+    if (today.isAfter(base)) {
+      return today;
+    }
+    // Use calendar day + 1 rather than Duration(days: 1) so DST shifts
+    // keep the exact chosen local wall-clock hour and minute.
+    return tz.TZDateTime(
+      loc,
+      base.year,
+      base.month,
+      base.day + 1,
+      clampedHour,
+      clampedMinute,
+    );
+  }
+
+  /// Schedules a recurring daily reminder to write down study goals at [hour]:[minute].
+  Future<bool> scheduleDailyGoalReminder({
+    required int hour,
+    required int minute,
+  }) async {
+    if (!_isInitialized) return false;
+    final scheduledDate = nextInstanceOfTime(hour: hour, minute: minute);
+    return _zonedScheduleWithFallback(
+      id: dailyGoalReminderId,
+      title: _dailyGoalTitle,
+      body: _dailyGoalBody,
+      scheduledDate: scheduledDate,
+      details: _buildDailyGoalReminderDetails(),
+      payload: dailyGoalPayload,
+      matchDateTimeComponents: DateTimeComponents.time,
+      logLabel: 'daily goal reminder',
+    );
+  }
+
+  /// Fires the daily study goal reminder notification immediately (for debug testing).
+  Future<void> triggerDailyGoalReminderNow() async {
+    if (!_isInitialized) return;
+    try {
+      await _plugin.show(
+        id: dailyGoalReminderId,
+        title: _dailyGoalTitle,
+        body: _dailyGoalBody,
+        notificationDetails: _buildDailyGoalReminderDetails(),
+        payload: dailyGoalPayload,
+      );
+    } catch (e) {
+      'Failed to trigger daily goal reminder notification: $e'.appLog(
+        level: AppLogLevel.error,
+        tag: 'LOCAL_NOTIFICATION',
+      );
+    }
+  }
+
+  /// Cancels any scheduled daily study goal reminder notification.
+  Future<void> cancelDailyGoalReminder() async {
+    if (!_isInitialized) return;
+    try {
+      await _plugin.cancel(id: dailyGoalReminderId);
+    } catch (e) {
+      'Failed to cancel daily goal reminder notification: $e'.appLog(
+        level: AppLogLevel.warning,
+        tag: 'LOCAL_NOTIFICATION',
+      );
+    }
+  }
+
+  Future<bool> _zonedScheduleWithFallback({
+    required int id,
+    required String title,
+    required String body,
+    required tz.TZDateTime scheduledDate,
+    required NotificationDetails details,
+    required String payload,
+    required String logLabel,
+    DateTimeComponents? matchDateTimeComponents,
+  }) async {
     try {
       await _plugin.zonedSchedule(
-        id: focusCompleteId,
+        id: id,
         title: title,
         body: body,
-        scheduledDate: tzDate,
+        scheduledDate: scheduledDate,
         notificationDetails: details,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        matchDateTimeComponents: matchDateTimeComponents,
         payload: payload,
       );
       return true;
     } catch (e) {
-      'Exact focus schedule not permitted, falling back to inexact: $e'.appLog(
-        level: AppLogLevel.info,
-        tag: 'LOCAL_NOTIFICATION',
-      );
+      'Exact $logLabel schedule not permitted, falling back to inexact: $e'
+          .appLog(level: AppLogLevel.info, tag: 'LOCAL_NOTIFICATION');
       try {
         await _plugin.zonedSchedule(
-          id: focusCompleteId,
+          id: id,
           title: title,
           body: body,
-          scheduledDate: tzDate,
+          scheduledDate: scheduledDate,
           notificationDetails: details,
           androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+          matchDateTimeComponents: matchDateTimeComponents,
           payload: payload,
         );
+        return true;
       } catch (fallbackError) {
-        'Failed to schedule focus completion notification: $fallbackError'
-            .appLog(
-              level: AppLogLevel.error,
-              tag: 'LOCAL_NOTIFICATION',
-            );
+        'Failed to schedule $logLabel notification: $fallbackError'.appLog(
+          level: AppLogLevel.error,
+          tag: 'LOCAL_NOTIFICATION',
+        );
+        return false;
       }
-      return false;
     }
   }
 
@@ -328,6 +508,27 @@ class LocalNotificationHandler {
       presentBadge: true,
       presentSound: true,
       interruptionLevel: InterruptionLevel.timeSensitive,
+    );
+
+    return const NotificationDetails(android: androidDetails, iOS: iosDetails);
+  }
+
+  NotificationDetails _buildDailyGoalReminderDetails() {
+    const androidDetails = AndroidNotificationDetails(
+      dailyGoalChannelId,
+      dailyGoalChannelName,
+      channelDescription: dailyGoalChannelDescription,
+      importance: Importance.high,
+      priority: Priority.high,
+      icon: '@mipmap/ic_launcher',
+    );
+
+    const iosDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBanner: true,
+      presentList: true,
+      presentBadge: true,
+      presentSound: true,
     );
 
     return const NotificationDetails(android: androidDetails, iOS: iosDetails);

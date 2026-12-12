@@ -5,10 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:detox/configs/configs.dart';
 import 'package:detox/core/lifecycle/sign_out_cleanup_registry.dart';
+import 'package:detox/core/services/analytics_service.dart';
 import 'package:detox/features/support/settings/models/app_settings.dart';
 import 'package:detox/features/support/settings/repositories/settings_repo.dart';
 import 'package:detox/services/firebase/sync_status_tracker.dart';
 import 'package:detox/services/logging/app_log.dart';
+import 'package:detox/services/notifications/local.dart';
 
 part 'state.dart';
 
@@ -17,14 +19,20 @@ class SettingsCubit extends Cubit<SettingsState> {
       BlocProvider.of<SettingsCubit>(context, listen: listen);
 
   final SettingsRepo _repo;
+  final LocalNotificationHandler _notifications;
+  final AnalyticsService _analytics;
   StreamSubscription<Map<String, dynamic>?>? _sub;
   String? _currentUid;
   Future<AppSettings>? _loadLocalFuture;
 
   SettingsCubit({
     SettingsRepo? repo,
+    LocalNotificationHandler? notifications,
+    AnalyticsService? analytics,
     SignOutCleanupRegistry? cleanupRegistry,
   })  : _repo = repo ?? SettingsRepo.ins,
+        _notifications = notifications ?? LocalNotificationHandler.ins,
+        _analytics = analytics ?? AnalyticsService.ins,
         super(SettingsState.def()) {
     (cleanupRegistry ?? SignOutCleanupRegistry.ins).register(_clearOnSignOut);
     unawaited(loadLocal());
@@ -35,6 +43,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     _sub = null;
     _currentUid = null;
     _loadLocalFuture = null;
+    await _notifications.cancelDailyGoalReminder();
     if (!isClosed) {
       emit(SettingsState.def());
     }
@@ -58,14 +67,33 @@ class SettingsCubit extends Cubit<SettingsState> {
         dailyGoalMinutes:
             (local['dailyGoalMinutes'] as num?)?.toInt() ??
             state.settings.dailyGoalMinutes,
-        remindersEnabled:
-            local['remindersEnabled'] as bool? ??
-            state.settings.remindersEnabled,
+        focusAlertsEnabled:
+            local['focusAlertsEnabled'] as bool? ??
+            state.settings.focusAlertsEnabled,
+        dailyGoalReminderEnabled:
+            local['dailyGoalReminderEnabled'] as bool? ??
+            state.settings.dailyGoalReminderEnabled,
+        dailyGoalReminderHour:
+            ((local['dailyGoalReminderHour'] as num?)?.toInt() ??
+                    state.settings.dailyGoalReminderHour)
+                .clamp(0, 23),
+        dailyGoalReminderMinute:
+            ((local['dailyGoalReminderMinute'] as num?)?.toInt() ??
+                    state.settings.dailyGoalReminderMinute)
+                .clamp(0, 59),
         weekStartMonday:
             local['weekStartMonday'] as bool? ?? state.settings.weekStartMonday,
         progressRange:
             local['progressRange'] as String? ?? state.settings.progressRange,
       );
+      if (updated.dailyGoalReminderEnabled) {
+        unawaited(
+          _notifications.scheduleDailyGoalReminder(
+            hour: updated.dailyGoalReminderHour,
+            minute: updated.dailyGoalReminderMinute,
+          ),
+        );
+      }
       if (!isClosed) {
         emit(state.copyWith(settings: updated));
       }
@@ -135,18 +163,23 @@ class SettingsCubit extends Cubit<SettingsState> {
     );
   }
 
+  Map<String, dynamic> _toLocalPrefsMap(AppSettings s) => {
+    'themeMode': s.themeMode,
+    'dailyGoalMinutes': s.dailyGoalMinutes,
+    'focusAlertsEnabled': s.focusAlertsEnabled,
+    'dailyGoalReminderEnabled': s.dailyGoalReminderEnabled,
+    'dailyGoalReminderHour': s.dailyGoalReminderHour,
+    'dailyGoalReminderMinute': s.dailyGoalReminderMinute,
+    'weekStartMonday': s.weekStartMonday,
+    'progressRange': s.progressRange,
+  };
+
   Future<void> _updateLocalOnlySettings(AppSettings newSettings) async {
     await loadLocal();
     if (isClosed) return;
     emit(state.copyWith(settings: newSettings));
     try {
-      await _repo.updateLocalPreferences({
-        'themeMode': newSettings.themeMode,
-        'dailyGoalMinutes': newSettings.dailyGoalMinutes,
-        'remindersEnabled': newSettings.remindersEnabled,
-        'weekStartMonday': newSettings.weekStartMonday,
-        'progressRange': newSettings.progressRange,
-      });
+      await _repo.updateLocalPreferences(_toLocalPrefsMap(newSettings));
     } catch (e, s) {
       'Failed to persist local preferences: $e\n$s'.appLog(
         tag: 'SETTINGS',
@@ -172,13 +205,7 @@ class SettingsCubit extends Cubit<SettingsState> {
       if (targetUid != null) {
         await _repo.updateSettings(targetUid, newSettings.toJson());
       }
-      await _repo.updateLocalPreferences({
-        'themeMode': newSettings.themeMode,
-        'dailyGoalMinutes': newSettings.dailyGoalMinutes,
-        'remindersEnabled': newSettings.remindersEnabled,
-        'weekStartMonday': newSettings.weekStartMonday,
-        'progressRange': newSettings.progressRange,
-      });
+      await _repo.updateLocalPreferences(_toLocalPrefsMap(newSettings));
       if (!isClosed) {
         emit(state.copyWith(update: state.update.toSuccess()));
       }
@@ -224,9 +251,49 @@ class SettingsCubit extends Cubit<SettingsState> {
     await _updateLocalOnlySettings(updated);
   }
 
-  Future<void> toggleReminders(bool val) async {
-    final updated = state.settings.copyWith(remindersEnabled: val);
+  Future<void> toggleFocusAlerts(bool enabled) async {
+    final updated = state.settings.copyWith(focusAlertsEnabled: enabled);
     await _updateLocalOnlySettings(updated);
+    unawaited(
+      _analytics.logEvent('focus_alerts_toggled', {'enabled': enabled}),
+    );
+  }
+
+  Future<bool> setDailyGoalReminder({
+    required bool enabled,
+    int? hour,
+    int? minute,
+  }) async {
+    final nextHour = (hour ?? state.settings.dailyGoalReminderHour).clamp(0, 23);
+    final nextMinute = (minute ?? state.settings.dailyGoalReminderMinute).clamp(
+      0,
+      59,
+    );
+    final updated = state.settings.copyWith(
+      dailyGoalReminderEnabled: enabled,
+      dailyGoalReminderHour: nextHour,
+      dailyGoalReminderMinute: nextMinute,
+    );
+    await _updateLocalOnlySettings(updated);
+
+    bool result = true;
+    if (enabled) {
+      result = await _notifications.scheduleDailyGoalReminder(
+        hour: nextHour,
+        minute: nextMinute,
+      );
+    } else {
+      await _notifications.cancelDailyGoalReminder();
+    }
+
+    unawaited(
+      _analytics.logEvent('daily_goal_reminder_updated', {
+        'enabled': enabled,
+        'hour': nextHour,
+        'minute': nextMinute,
+      }),
+    );
+    return result;
   }
 
   @override

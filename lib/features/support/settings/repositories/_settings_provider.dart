@@ -54,10 +54,28 @@ class _SettingsProvider {
           prefs['dailyGoalMinutes'] as int,
         );
       }
-      if (prefs.containsKey('remindersEnabled')) {
+      if (prefs.containsKey('focusAlertsEnabled')) {
         await sp.setBool(
-          'remindersEnabled',
-          prefs['remindersEnabled'] as bool,
+          'focusAlertsEnabled',
+          prefs['focusAlertsEnabled'] as bool,
+        );
+      }
+      if (prefs.containsKey('dailyGoalReminderEnabled')) {
+        await sp.setBool(
+          'dailyGoalReminderEnabled',
+          prefs['dailyGoalReminderEnabled'] as bool,
+        );
+      }
+      if (prefs.containsKey('dailyGoalReminderHour')) {
+        await sp.setInt(
+          'dailyGoalReminderHour',
+          prefs['dailyGoalReminderHour'] as int,
+        );
+      }
+      if (prefs.containsKey('dailyGoalReminderMinute')) {
+        await sp.setInt(
+          'dailyGoalReminderMinute',
+          prefs['dailyGoalReminderMinute'] as int,
         );
       }
       if (prefs.containsKey('weekStartMonday')) {
@@ -80,7 +98,11 @@ class _SettingsProvider {
       return {
         'themeMode': sp.getString('themeMode') ?? 'system',
         'dailyGoalMinutes': sp.getInt('dailyGoalMinutes') ?? 60,
-        'remindersEnabled': sp.getBool('remindersEnabled') ?? false,
+        'focusAlertsEnabled': sp.getBool('focusAlertsEnabled') ?? true,
+        'dailyGoalReminderEnabled':
+            sp.getBool('dailyGoalReminderEnabled') ?? false,
+        'dailyGoalReminderHour': sp.getInt('dailyGoalReminderHour') ?? 9,
+        'dailyGoalReminderMinute': sp.getInt('dailyGoalReminderMinute') ?? 0,
         'weekStartMonday': sp.getBool('weekStartMonday') ?? false,
         'progressRange': sp.getString('progressRange') ?? '1m',
       };
@@ -96,7 +118,10 @@ class _SettingsProvider {
       // across sign-out and on the Login screen.
       const userScopedKeys = [
         'dailyGoalMinutes',
-        'remindersEnabled',
+        'focusAlertsEnabled',
+        'dailyGoalReminderEnabled',
+        'dailyGoalReminderHour',
+        'dailyGoalReminderMinute',
         'weekStartMonday',
         'progressRange',
       ];

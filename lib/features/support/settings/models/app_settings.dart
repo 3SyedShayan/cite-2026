@@ -11,7 +11,10 @@ abstract class AppSettings with _$AppSettings {
   const factory AppSettings({
     @Default('system') String themeMode,
     @Default(60) int dailyGoalMinutes,
-    @Default(false) bool remindersEnabled,
+    @Default(true) bool focusAlertsEnabled,
+    @Default(false) bool dailyGoalReminderEnabled,
+    @Default(9) int dailyGoalReminderHour,
+    @Default(0) int dailyGoalReminderMinute,
     @Default(false) bool weekStartMonday,
     @Default('1m') String progressRange,
   }) = _AppSettings;

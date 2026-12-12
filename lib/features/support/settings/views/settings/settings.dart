@@ -6,8 +6,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:detox/configs/configs.dart';
 import 'package:detox/features/core/auth/viewmodel/cubit.dart';
+import 'package:detox/features/core/focus/viewmodel/cubit.dart';
 import 'package:detox/features/core/leaderboard/widgets/university_dropdown_tile.dart';
 import 'package:detox/features/core/rewards/viewmodel/cubit.dart';
+import 'package:detox/features/support/home_widgets/domain/motivation_quotes.dart';
+import 'package:detox/features/support/home_widgets/services/home_widget_service.dart';
 import 'package:detox/features/support/settings/models/app_settings.dart';
 import 'package:detox/features/support/settings/viewmodel/cubit.dart';
 import 'package:detox/router/routes.dart';
@@ -21,6 +24,8 @@ import 'package:detox/shared/widgets/feedback/app_snackbars.dart';
 part '_state.dart';
 part 'widgets/_account_card.dart';
 part 'widgets/_daily_goal_section.dart';
+part 'widgets/_home_widgets_section.dart';
+part 'widgets/_notifications_section.dart';
 part 'widgets/_preferences_section.dart';
 part 'widgets/_theme_mode_tile.dart';
 
@@ -91,12 +96,25 @@ class _Body extends StatelessWidget {
                             Space.y.t20,
                             const UniversityDropdownTile(),
                             Space.y.t20,
+                            _NotificationsSection(
+                              settings: settings,
+                              onToggleFocusAlerts: (enabled) => screenState
+                                  .toggleFocusAlerts(context, enabled),
+                              onToggleDailyGoalReminder: (enabled) =>
+                                  screenState.toggleDailyGoalReminder(
+                                    context,
+                                    enabled,
+                                  ),
+                              onPickDailyGoalReminderTime: () => screenState
+                                  .pickDailyGoalReminderTime(context),
+                            ),
+                            Space.y.t20,
                             _PreferencesSection(
                               settings: settings,
                               uid: uid,
-                              onToggleReminders: (enabled) => screenState
-                                  .toggleReminders(context, enabled),
                             ),
+                            Space.y.t20,
+                            const _HomeWidgetsSection(),
                             if (kDebugMode) ...[
                               Space.y.t20,
                               const _DebugRewardsSection(),
@@ -143,21 +161,38 @@ class _DebugRewardsSection extends StatelessWidget {
         Container(
           padding: Space.a.t16,
           decoration: AppProps.cardSpecDecoration(),
-          child: AppButton(
-            label: 'Simulate +100 XP',
-            icon: Icons.bug_report_rounded,
-            style: .creamy,
-            size: .small,
-            mainAxisSize: .max,
-            onTap: () {
-              unawaited(
-                RewardsCubit.c(context).simulateDebugReward(points: 100),
-              );
-              SnackbarService.instance.showSuccess(
-                'Granted +100 debug XP!',
-                context: context,
-              );
-            },
+          child: Column(
+            children: [
+              AppButton(
+                label: 'Simulate +100 XP',
+                icon: Icons.bug_report_rounded,
+                style: .creamy,
+                size: .small,
+                mainAxisSize: .max,
+                onTap: () {
+                  unawaited(
+                    RewardsCubit.c(context).simulateDebugReward(points: 100),
+                  );
+                  SnackbarService.instance.showSuccess(
+                    'Granted +100 debug XP!',
+                    context: context,
+                  );
+                },
+              ),
+              Space.y.t08,
+              AppButton(
+                label: 'Test Daily Goal Notification',
+                icon: Icons.notifications_rounded,
+                style: .creamy,
+                size: .small,
+                mainAxisSize: .max,
+                onTap: () async {
+                  await LocalNotificationHandler.ins.requestPermissions();
+                  await LocalNotificationHandler.ins
+                      .triggerDailyGoalReminderNow();
+                },
+              ),
+            ],
           ),
         ),
       ],

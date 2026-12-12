@@ -3,12 +3,10 @@ part of '../settings.dart';
 class _PreferencesSection extends StatelessWidget {
   final AppSettings settings;
   final String? uid;
-  final ValueChanged<bool> onToggleReminders;
 
   const _PreferencesSection({
     required this.settings,
     required this.uid,
-    required this.onToggleReminders,
   });
 
   @override
@@ -39,14 +37,6 @@ class _PreferencesSection extends StatelessWidget {
                 value: settings.weekStartMonday,
                 onChanged: (val) =>
                     SettingsCubit.c(context).toggleWeekStartMonday(val, uid),
-              ),
-              Divider(height: 1, thickness: 1, color: AppTheme.c.divider),
-              _SwitchTile(
-                icon: Icons.notifications_active_rounded,
-                title: 'Focus completion alerts',
-                subtitle: 'Notify when your focus timer finishes',
-                value: settings.remindersEnabled,
-                onChanged: onToggleReminders,
               ),
             ],
           ),
